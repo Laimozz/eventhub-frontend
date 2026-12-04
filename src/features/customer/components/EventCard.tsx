@@ -2,8 +2,6 @@ import { Link } from 'react-router'
 import type { PublicEventSummaryResponse } from '../types/event'
 import { utcDate } from '../booking-display'
 import { customerEventState } from '../event-sales'
-// import { useAuth } from '../../auth/hooks/useAuth'
-// import { recordEventInteraction } from '../api/event-api'
 import styles from './EventCard.module.css'
 
 interface EventCardProps {
@@ -11,20 +9,6 @@ interface EventCardProps {
 }
 
 export function EventCard({ event }: EventCardProps) {
-  // const { user } = useAuth()
-
-  const handleCardClick = () => {
-    // Tạm thời comment vì hệ thống AI đang bảo trì sửa chữa
-    /*
-    recordEventInteraction({
-      userId: user?.id,
-      eventId: event.id,
-      actionType: 'CLICK',
-      recLogId: event.recLogId
-    })
-    */
-  }
-
   const state = customerEventState(event)
   const startDate = utcDate(event.startTime)
   const timeZone = 'Asia/Ho_Chi_Minh'
@@ -129,7 +113,7 @@ export function EventCard({ event }: EventCardProps) {
           <span className={styles.priceLabel}>Giá vé từ</span>
           <span className={styles.priceValue}>{formattedPrice}</span>
         </div>
-        <Link to={`/customer/events/${event.id}`} onClick={handleCardClick} className={styles.actionBtn}>
+        <Link to={`/customer/events/${event.id}`} className={styles.actionBtn}>
           <span>{state.canBook ? 'Mua vé' : 'Xem chi tiết'}</span>
           <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
         </Link>

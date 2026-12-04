@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router'
+import { useParams, Link, useNavigate, useLocation } from 'react-router'
 import { getPublicEventDetail } from '../api/event-api'
 import type { PublicEventDetailResponse } from '../types/event'
 import { utcDate } from '../booking-display'
 import { customerEventState, ticketSalesLabels } from '../event-sales'
-// import { useAuth } from '../../auth/hooks/useAuth'
+import { useAuth } from '../../auth/hooks/useAuth'
+import { RecommendationSection, useViewTracking } from '../../recommendation'
+import type { RecommendNavigationState } from '../../recommendation'
 import { EventCard } from '../components/EventCard'
 import { CustomerHeader } from '../components/CustomerHeader'
 import styles from './EventDetailPage.module.css'
@@ -12,29 +14,19 @@ import styles from './EventDetailPage.module.css'
 export function EventDetailPage() {
   const { eventId } = useParams()
   const navigate = useNavigate()
-  // const { user } = useAuth()
+  const location = useLocation()
+  const { user } = useAuth()
   const [event, setEvent] = useState<PublicEventDetailResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Tạm thời comment ghi nhận dwell time vì hệ thống AI đang bảo trì sửa chữa
-  /*
-  useEffect(() => {
-    const startTime = Date.now()
-    const id = Number(eventId)
-    if (!id) return
-
-    return () => {
-      const dwellSeconds = Math.max(1, Math.round((Date.now() - startTime) / 1000))
-      recordEventInteraction({
-        userId: user?.id,
-        eventId: id,
-        actionType: 'VIEW',
-        dwellSeconds
-      })
-    }
-  }, [eventId, user?.id])
-  */
+  // Gửi log VIEW (số giây xem) cho AI service khi rời trang. Mở từ card gợi ý thì gửi kèm mã phiên
+  const navigationState = location.state as RecommendNavigationState | null
+  useViewTracking({
+    eventId: Number(eventId),
+    sessionId: navigationState?.recSessionId,
+    enabled: user !== null,
+  })
 
   useEffect(() => {
     let active = true
@@ -328,24 +320,30 @@ export function EventDetailPage() {
         </div>
       </section>
 
-      {/* RECOMMENDATION */}
-      {event.suggestedEvents && event.suggestedEvents.length > 0 && (
-        <section className={styles.recommendationSection}>
-          <div className={styles.recommendationContainer}>
-            <div className={styles.recommendationHeader}>
-              <div className={styles.recommendationTitleWrapper}>
-                <span className={styles.titleAccent}></span>
-                <h2 className={styles.recommendationTitle}>Có thể bạn cũng thích</h2>
+      {/* SỰ KIỆN TƯƠNG TỰ (AI service). AI không trả lời được thì dùng danh sách gợi ý của backend */}
+      <RecommendationSection
+        kind="similar"
+        eventId={event.id}
+        title="Có thể bạn cũng thích"
+        subtitle="Sự kiện có nội dung gần giống"
+        fallback={event.suggestedEvents && event.suggestedEvents.length > 0 && (
+          <section className={styles.recommendationSection}>
+            <div className={styles.recommendationContainer}>
+              <div className={styles.recommendationHeader}>
+                <div className={styles.recommendationTitleWrapper}>
+                  <span className={styles.titleAccent}></span>
+                  <h2 className={styles.recommendationTitle}>Có thể bạn cũng thích</h2>
+                </div>
+              </div>
+              <div className={styles.recommendationGrid}>
+                {event.suggestedEvents.map(suggestedEvent => (
+                  <EventCard key={suggestedEvent.id} event={suggestedEvent} />
+                ))}
               </div>
             </div>
-            <div className={styles.recommendationGrid}>
-              {event.suggestedEvents.map(suggestedEvent => (
-                <EventCard key={suggestedEvent.id} event={suggestedEvent} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
+      />
       </main>
     </div>
   )

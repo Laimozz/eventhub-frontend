@@ -12,7 +12,8 @@ RUN npm run build
 
 FROM nginx:stable-alpine AS runtime
 ENV BACKEND_URL=http://backend:8080
-ENV NGINX_ENVSUBST_FILTER=BACKEND_URL
+ENV AI_SERVICE_URL=http://host.docker.internal:8000
+ENV NGINX_ENVSUBST_FILTER=BACKEND_URL|AI_SERVICE_URL
 
 COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html

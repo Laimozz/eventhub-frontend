@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import {
   Bell,
+  Bot,
   ChartColumn,
   CirclePlus,
   KeyRound,
@@ -144,6 +145,15 @@ export function OrganizerLayout() {
             >
               <ChartColumn size={19} />
               <span>Báo cáo thống kê</span>
+            </NavLink>
+
+            <NavLink
+              to="/organizer/ai-assistant"
+              className={({ isActive }) => (isActive ? styles.active : '')}
+              onClick={() => setMenuOpen(false)}
+            >
+              <Bot size={19} />
+              <span>Trợ lý dữ liệu AI</span>
             </NavLink>
 
             <NavLink

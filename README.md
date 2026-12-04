@@ -54,6 +54,10 @@ npm run dev
 - Mở trình duyệt tại: `http://localhost:5173`.
 - Backend chạy tại: `http://localhost:8080` (tham khảo README của `eventhub-backend` để cấu hình PostgreSQL và JWT).
 - Vite đã cấu hình proxy tự động chuyển tiếp các request `/api` sang `http://localhost:8080`.
+- AI service (`eventhub-ai`, chạy riêng ở `http://localhost:8000`) được proxy qua `/api/ai-service/...` (bỏ tiền tố trước khi chuyển tiếp). Dùng tiền tố `/api` để trình duyệt gửi kèm cookie `access_token`. Không bật AI service thì các mục gợi ý tự ẩn, trang chi tiết dùng lại danh sách gợi ý của backend.
+  - `features/recommendation`: 3 mục gợi ý ở trang chủ (dành cho bạn, liên quan, đang hot), sự kiện tương tự ở trang chi tiết, gửi log `VIEW` (số giây xem, mã phiên gợi ý) khi rời trang chi tiết.
+  - `features/ai-assistant`: trang `/organizer/ai-assistant`, trợ lý hỏi đáp dữ liệu cho nhà tổ chức (AI service chỉ nhận JWT có role `ORGANIZER`).
+  - Docker: nginx chuyển `/api/ai-service/` tới `AI_SERVICE_URL` (mặc định `http://host.docker.internal:8000`).
 
 ---
 

@@ -9,11 +9,27 @@ server {
     # Resolve the backend again after Compose replaces its container.
     resolver 127.0.0.11 valid=10s ipv6=off;
     set $backend_url "${BACKEND_URL}";
+    set $ai_service_url "${AI_SERVICE_URL}";
 
     location = /health {
         access_log off;
         default_type text/plain;
         return 200 "ok\n";
+    }
+
+    # AI service (eventhub-ai) runs as a separate server. Under /api so the browser sends the
+    # access_token cookie (path /api); the prefix is removed before forwarding.
+    location /api/ai-service/ {
+        rewrite ^/api/ai-service/(.*)$ /$1 break;
+        proxy_pass $ai_service_url;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        # The organizer chatbot waits for the LLM.
+        proxy_read_timeout 120s;
     }
 
     location /api/ {

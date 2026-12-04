@@ -1,0 +1,93 @@
+.wrapper {
+  margin-top: 10px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.tableScroll {
+  max-height: 340px;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  font-size: 0.8125rem;
+  border-collapse: collapse;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  padding: 8px 12px;
+  font-weight: 700;
+  color: #3b4643;
+  text-align: left;
+  white-space: nowrap;
+  background: #f3f6f4;
+  border-bottom: 1px solid var(--border);
+}
+
+.table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid #f0f2f1;
+}
+
+.table tbody tr:nth-child(even) {
+  background: #fafbfa;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 12px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: #fafbfa;
+  border-top: 1px solid var(--border);
+}
+
+.sqlToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--green-dark);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.sqlToggle:hover {
+  background: #eefaf3;
+}
+
+.sql {
+  max-height: 240px;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #e6edf3;
+  white-space: pre-wrap;
+  background: #1f2428;
+}

@@ -7,6 +7,7 @@ import { EventDetailPage } from '../../events/pages/EventDetailPage'
 import { EditEventPage } from '../../events/pages/EditEventPage'
 import { OrganizerReportsPage } from '../pages/OrganizerReportsPage'
 import { OrganizerBookingsPage } from '../pages/OrganizerBookingsPage'
+import { AiAssistantPage } from '../../ai-assistant'
 
 export function OrganizerRoutes() {
   return (
@@ -21,6 +22,7 @@ export function OrganizerRoutes() {
         <Route path="events/:eventId/edit/:step" element={<EditEventPage />} />
         <Route path="bookings" element={<OrganizerBookingsPage />} />
         <Route path="reports" element={<OrganizerReportsPage />} />
+        <Route path="ai-assistant" element={<AiAssistantPage />} />
         <Route path="*" element={<Navigate to="" replace />} />
       </Route>
     </Routes>
