@@ -5,6 +5,9 @@ import { changePassword } from '../api/user-api';
 import { userErrorMessage, userFieldErrors } from '../api/user-errors';
 import styles from './ChangePassword.module.css';
 
+/** BE chặn đặt lại mật khẩu đã dùng trong số ngày này (PasswordHistoryService.REUSE_BLOCK_DAYS) */
+const PASSWORD_REUSE_DAYS = 45;
+
 interface ChangePasswordProps {
   user: UserDetailDto;
   onCancel: () => void;
@@ -114,10 +117,13 @@ export function ChangePassword({
       onSuccess();
     } catch (err: unknown) {
       const serverFieldErrors = userFieldErrors(err);
+      const msg = userErrorMessage(err);
       if (serverFieldErrors) {
         setFieldErrors(serverFieldErrors);
+      } else if (msg.includes(`${PASSWORD_REUSE_DAYS} ngày`)) {
+        // Mật khẩu mới trùng mật khẩu cũ trong 45 ngày: báo ngay dưới ô mật khẩu mới
+        setFieldErrors({ newPassword: msg });
       }
-      const msg = userErrorMessage(err);
       onError(msg);
     } finally {
       setPending(false);
@@ -203,7 +209,7 @@ export function ChangePassword({
               <div>
                 <h4 className={styles.policyTitle}>Khuyến nghị tiêu chuẩn bảo vệ</h4>
                 <p className={styles.policyText}>
-                  Mật khẩu nên có tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt để đảm bảo an toàn tối đa cho vé và giao dịch tài chính.
+                  Mật khẩu nên có tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt để đảm bảo an toàn tối đa cho vé và giao dịch tài chính. Không được đặt lại mật khẩu đã dùng trong {PASSWORD_REUSE_DAYS} ngày gần nhất.
                 </p>
               </div>
             </div>
@@ -338,6 +344,10 @@ export function ChangePassword({
                         {rules.hasSpecial ? 'check_circle' : 'radio_button_unchecked'}
                       </span>
                       <span>Ký tự đặc biệt (@, #, $)</span>
+                    </div>
+                    <div className={styles.ruleItem}>
+                      <span className="material-symbols-outlined text-[16px]">history</span>
+                      <span>Không trùng mật khẩu đã dùng trong {PASSWORD_REUSE_DAYS} ngày gần nhất</span>
                     </div>
                   </div>
                 </div>
