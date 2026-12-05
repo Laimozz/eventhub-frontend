@@ -115,7 +115,7 @@ docker compose --env-file .env.docker logs -f backend
 
 Mở **http://localhost:5173**. API kiểm tra nhanh: **http://localhost:5173/api/categories**. PostgreSQL sẵn sàng rồi BE mới khởi động; BE sẵn sàng rồi FE mới khởi động.
 
-DB Docker ban đầu là **DB mới**, không tự dùng dữ liệu PostgreSQL trên Windows và không tự nạp `seeddata.sql`. Flyway tự tạo/cập nhật schema; DB mới chưa có tài khoản hay dữ liệu mẫu. Bạn có thể đăng ký CUSTOMER/ORGANIZER qua giao diện. Muốn dùng dữ liệu hiện có, xem mục 5.
+Với PostgreSQL đi kèm Compose, Flyway tạo/cập nhật schema rồi chạy `../eventhub-backend/seeddata.sql` để nạp 20 sự kiện demo cùng dữ liệu liên quan. Các lần khởi động sau dùng lại dữ liệu trong volume. Tài khoản theo vai trò và mật khẩu demo nằm ở đầu file seed. Cấu hình DB ngoài ở mục 5 chỉ chạy các migration của ứng dụng.
 
 ## 4. Các lệnh thường dùng
 

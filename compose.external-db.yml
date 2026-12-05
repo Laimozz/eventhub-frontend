@@ -5,5 +5,7 @@ services:
     profiles: [bundled-db]
   backend:
     depends_on: !reset {}
+    volumes: !reset []
     environment:
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration
       DB_URL: ${DB_URL:?Set DB_URL when using compose.external-db.yml}

@@ -21,8 +21,16 @@ services:
     build:
       context: ${BACKEND_CONTEXT:-../eventhub-backend}
       dockerfile: Dockerfile
+    volumes:
+      - type: bind
+        source: ${BACKEND_CONTEXT:-../eventhub-backend}/seeddata.sql
+        target: /app/local-demo/afterMigrate.sql
+        read_only: true
+        bind:
+          create_host_path: false
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,filesystem:/app/local-demo
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-eventhub_db}
       DB_USERNAME: ${DB_USERNAME:-eventhub}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
