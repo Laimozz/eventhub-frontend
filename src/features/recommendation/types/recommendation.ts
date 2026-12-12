@@ -14,11 +14,13 @@ export interface RecommendedEvent {
   address?: string | null
   categoryName?: string | null
   startingPrice: number
-  /** Mỗi loại gợi ý chỉ điền 1-2 trường điểm dưới đây */
+  /** Mục "Gợi ý cho bạn": sự kiện lấy từ đâu */
+  feedSource?: FeedSource
+  /** Điểm theo nguồn (chỉ có 1 trường): favorite -> interestScore, similar -> relatedScore,
+   *  hot -> hotScore; mục "Có thể bạn cũng thích" -> similarity */
   interestScore?: number
   relatedScore?: number
   hotScore?: number
-  soldTicketCount?: number
   similarity?: number
 }
 
@@ -29,8 +31,22 @@ export interface RecommendResponse {
   event_list: RecommendedEvent[]
 }
 
-/** interest: đang quan tâm, related: liên quan, hot: đang hot, similar: giống 1 sự kiện */
-export type RecommendKind = 'interest' | 'related' | 'hot' | 'similar'
+/**
+ * Nguồn của 1 sự kiện trong mục "Gợi ý cho bạn":
+ * favorite: user thích nhất (từ log hành vi), similar: giống các sự kiện user thích,
+ * hot: đang bán chạy, upcoming: sắp diễn ra (lấp chỗ trống)
+ */
+export type FeedSource = 'favorite' | 'similar' | 'hot' | 'upcoming'
+
+export interface FeedResponse {
+  user_id: number
+  /** Gửi lại khi bấm "Xem thêm" (để không lặp sự kiện) và khi user bấm vào card */
+  session_id: string
+  /** Part vừa trả (0 = lần hiện đầu, mỗi lần bấm "Xem thêm" tăng 1) */
+  part: number
+  has_more: boolean
+  event_list: RecommendedEvent[]
+}
 
 /** Router state gửi kèm khi bấm card gợi ý, trang chi tiết đọc lại để gửi log VIEW */
 export interface RecommendNavigationState {

@@ -1,17 +1,18 @@
 import { Link } from 'react-router'
 import { CalendarDays, MapPin, Sparkles, Ticket } from 'lucide-react'
-import type { RecommendedEvent, RecommendKind, RecommendNavigationState } from '../types/recommendation'
-import { formatEventDate, formatPrice, recommendReason } from '../format-event'
+import type { RecommendedEvent, RecommendNavigationState } from '../types/recommendation'
+import { formatEventDate, formatPrice } from '../format-event'
 import styles from './RecommendEventCard.module.css'
 
 interface RecommendEventCardProps {
   event: RecommendedEvent
-  kind: RecommendKind
   /** Mã phiên gợi ý của danh sách chứa card này */
   sessionId: string
+  /** Chữ lý do hiện trên ảnh, ví dụ "Giống sự kiện bạn thích" */
+  reason: string
 }
 
-export function RecommendEventCard({ event, kind, sessionId }: RecommendEventCardProps) {
+export function RecommendEventCard({ event, sessionId, reason }: RecommendEventCardProps) {
   const date = formatEventDate(event.startTime)
   // Trang chi tiết đọc lại mã phiên từ router state để gửi kèm log VIEW,
   // nhờ đó AI service biết card này đã được bấm (không bị trừ điểm khi đóng phiên)
@@ -34,7 +35,7 @@ export function RecommendEventCard({ event, kind, sessionId }: RecommendEventCar
         {event.categoryName && <span className={styles.category}>{event.categoryName}</span>}
         <span className={styles.reason}>
           <Sparkles size={12} />
-          {recommendReason(kind, event)}
+          {reason}
         </span>
       </div>
 

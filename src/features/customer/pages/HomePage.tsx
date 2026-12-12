@@ -6,7 +6,7 @@ import { EventCard } from '../components/EventCard'
 import { CustomerHeader } from '../components/CustomerHeader'
 import { VIETNAM_CITIES } from '../../../constants/cities'
 import { useAuth } from '../../auth/hooks/useAuth'
-import { RecommendationSection } from '../../recommendation'
+import { RecommendationFeed } from '../../recommendation'
 import styles from './HomePage.module.css'
 
 const PAGE_SIZE = 12
@@ -132,24 +132,9 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* GỢI Ý TỪ AI SERVICE: 2 mục cá nhân hóa cần đăng nhập, mục "đang hot" ai cũng xem được */}
-        <RecommendationSection
-          kind="interest"
-          enabled={user !== null}
-          title="Dành riêng cho bạn"
-          subtitle="Dựa trên những sự kiện bạn đã xem và đặt vé"
-        />
-        <RecommendationSection
-          kind="related"
-          enabled={user !== null}
-          title="Có thể bạn sẽ thích"
-          subtitle="Liên quan tới sự kiện bạn đang quan tâm"
-        />
-        <RecommendationSection
-          kind="hot"
-          title="Đang hot"
-          subtitle="Bán vé nhanh nhất thời gian gần đây"
-        />
+        {/* GỢI Ý TỪ AI SERVICE: 12 sự kiện / lần, bấm "Xem thêm" ra 12 sự kiện tiếp.
+            Đã đăng nhập: sự kiện thích nhất + sự kiện giống; khách: sự kiện hot / sắp diễn ra */}
+        <RecommendationFeed loggedIn={user !== null} />
 
         {/* SỰ KIỆN NỔI BẬT */}
         <section id="featured-events-section" className={styles.featuredSection}>

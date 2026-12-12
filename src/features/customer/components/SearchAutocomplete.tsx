@@ -1,6 +1,8 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { getCategories, getPublicEvents } from '../api/event-api'
+import { searchEventsByAi } from '../../recommendation/api/recommendation-api'
+import type { RecommendNavigationState } from '../../recommendation'
 import { utcDate } from '../booking-display'
 import { customerEventState } from '../event-sales'
 import type { CategoryResponse, PublicEventSummaryResponse } from '../types/event'
@@ -10,6 +12,9 @@ const DEFAULT_IMAGE =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuDhSXTRRyZK0qU08BcTHIs1ZcZysBHO7DmoQnucdkQ4W_XrY9lv-dc5zheHQM5AIJeEBlY6Qz1nsCDWGc_QvT5QbiTYJ5yYYLtAKoLhGGXsvYglN6ysEFtwPij9SRSGZEyj6hsy4dcWsoHN38q11kXYGBuoMQje_YQJWxSVXJW63xMQtSSCpM08a50QAL3TbdslblqhFk76F6IrmWAwxVa07rDJ6kBWWBH9g6xLt60R603Le4Hjo36p'
 
 const RECENT_KEY = 'eh_recent_searches'
+
+// Số sự kiện gợi ý trong danh sách thả xuống
+const AI_SUGGEST_COUNT = 5
 
 // Trending keyword
 const TRENDING_KEYWORDS = [
@@ -36,6 +41,8 @@ export function SearchAutocomplete({
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [events, setEvents] = useState<PublicEventSummaryResponse[]>([])
+  // Mã phiên tìm kiếm AI của danh sách đang hiện: gửi kèm khi bấm để sự kiện được cộng điểm thưởng
+  const [searchSessionId, setSearchSessionId] = useState('')
   const [totalElements, setTotalElements] = useState(0)
   const [categories, setCategories] = useState<CategoryResponse[]>([])
   const [recentSearches, setRecentSearches] = useState<string[]>([])
@@ -146,9 +153,18 @@ export function SearchAutocomplete({
     abortControllerRef.current = controller
     setIsLoading(true)
 
-    getPublicEvents({ search: trimmed, size: 5 }, controller.signal)
+    // Tìm bằng AI (hiểu nghĩa, gõ không dấu vẫn ra). AI server tắt hoặc lỗi
+    // thì quay về tìm kiếm của backend để ô tìm kiếm vẫn dùng được.
+    searchEventsByAi(trimmed, AI_SUGGEST_COUNT, controller.signal)
+      .then((ai) => ({ content: ai.events, totalElements: 0, sessionId: ai.sessionId }))
+      .catch(async (err) => {
+        if (err.name === 'CanceledError' || err.name === 'AbortError') throw err
+        const res = await getPublicEvents({ search: trimmed, size: AI_SUGGEST_COUNT }, controller.signal)
+        return { ...res, sessionId: '' }
+      })
       .then((res) => {
         setEvents(res.content || [])
+        setSearchSessionId(res.sessionId)
         setTotalElements(res.totalElements || 0)
         setIsLoading(false)
       })
@@ -208,7 +224,8 @@ export function SearchAutocomplete({
   const handleSelectEvent = (event: PublicEventSummaryResponse) => {
     saveRecentSearch(event.name)
     setIsOpen(false)
-    navigate(`/customer/events/${event.id}`)
+    const state: RecommendNavigationState = { recSessionId: searchSessionId }
+    navigate(`/customer/events/${event.id}`, { state })
   }
 
   const handleSelectCategory = (cat: CategoryResponse) => {

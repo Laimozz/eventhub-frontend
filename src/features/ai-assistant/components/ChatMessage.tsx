@@ -1,10 +1,14 @@
-import { Bot, CircleAlert, User } from 'lucide-react'
+import { Bot, CircleAlert, CornerDownRight, User } from 'lucide-react'
 import type { AnswerType, ChatBubble } from '../types/ai-assistant'
-import { SqlResultTable } from './SqlResultTable'
+import { AnswerResult } from './AnswerResult'
 import styles from './ChatMessage.module.css'
 
 interface ChatMessageProps {
   message: ChatBubble
+  /** Bấm 1 câu gợi ý thì gửi luôn. Không truyền = không hiện nút gợi ý (tin nhắn cũ) */
+  onSuggestion?: (question: string) => void
+  /** Đang chờ câu trả lời khác: khóa nút gợi ý */
+  disabled?: boolean
 }
 
 // Nhãn nhỏ cho các loại câu trả lời không phải bảng kết quả
@@ -15,7 +19,7 @@ const ANSWER_LABEL: Partial<Record<AnswerType, string>> = {
   not_found: 'Không tìm thấy',
 }
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export function ChatMessage({ message, onSuggestion, disabled }: ChatMessageProps) {
   const isUser = message.role === 'user'
   const answerLabel = message.answer ? ANSWER_LABEL[message.answer.type] : undefined
 
@@ -48,8 +52,29 @@ export function ChatMessage({ message }: ChatMessageProps) {
           </div>
         )}
 
-        {message.answer?.type === 'sql' && (
-          <SqlResultTable rows={message.answer.rows} sql={message.answer.sql} />
+        {message.answer?.type === 'sql' && <AnswerResult answer={message.answer} />}
+
+        {message.answer?.follow_up && (
+          <p className={styles.followUp}>
+            <CornerDownRight size={15} aria-hidden="true" />
+            {message.answer.follow_up}
+          </p>
+        )}
+
+        {onSuggestion && message.answer && message.answer.suggestions.length > 0 && (
+          <div className={styles.suggestions}>
+            {message.answer.suggestions.map((suggestion) => (
+              <button
+                type="button"
+                key={suggestion}
+                className={styles.suggestion}
+                disabled={disabled}
+                onClick={() => onSuggestion(suggestion)}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
         )}
       </div>
     </div>

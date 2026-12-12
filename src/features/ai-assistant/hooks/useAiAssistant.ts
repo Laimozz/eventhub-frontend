@@ -21,6 +21,7 @@ function toBubble(message: ServerMessage): ChatBubble {
     role: message.role,
     content: message.content,
     createdAt: message.created_at,
+    answer: message.answer ?? undefined,
   }
 }
 
@@ -123,7 +124,8 @@ export function useAiAssistant() {
         { key: pendingKey, role: 'assistant', content: '', pending: true },
       ])
       try {
-        const answer = await askQuestion(question, activeId)
+        const { conversation_id: conversationId, message: answerText, ...answerDetail } =
+          await askQuestion(question, activeId)
         if (version !== requestVersion.current) return
         setMessages((current) =>
           current.map((message) =>
@@ -131,13 +133,13 @@ export function useAiAssistant() {
               ? {
                   key: pendingKey,
                   role: 'assistant',
-                  content: answer.message,
-                  answer: { type: answer.type, sql: answer.sql, rows: answer.rows },
+                  content: answerText,
+                  answer: answerDetail,
                 }
               : message,
           ),
         )
-        if (activeId === 0 && answer.conversation_id > 0) setActiveId(answer.conversation_id)
+        if (activeId === 0 && conversationId > 0) setActiveId(conversationId)
         // Cuộc trò chuyện mới / vừa cập nhật nhảy lên đầu danh sách, số token còn lại giảm
         void refreshSidebar()
       } catch (cause) {

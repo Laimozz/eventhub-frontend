@@ -1,6 +1,8 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { getPublicEvents, getCategories } from '../api/event-api'
+import { searchEventsByAi } from '../../recommendation/api/recommendation-api'
+import { utcDate } from '../booking-display'
 import type { PublicEventSummaryResponse, CategoryResponse } from '../types/event'
 import { EventCard } from '../components/EventCard'
 import { CustomerHeader } from '../components/CustomerHeader'
@@ -9,6 +11,9 @@ import styles from './ExplorePage.module.css'
 
 type Filters = { city: string; categoryId: number | 'all'; timeFilter: string; fromDate: string; toDate: string }
 const pageSize = 12
+// Có từ khóa thì tìm bằng AI: lấy tối đa chừng này sự kiện rồi lọc / phân trang ngay trên trình duyệt
+const AI_SEARCH_LIMIT = 60
+type SortMode = 'relevant' | 'newest' | 'oldest'
 
 function readFilters(params: URLSearchParams): Filters {
   const category = Number(params.get('categoryId'))
@@ -28,6 +33,8 @@ export function ExplorePage() {
   const requestedPage = Number(searchParams.get('page'))
   const page = Number.isSafeInteger(requestedPage) && requestedPage >= 0 ? requestedPage : 0
   const [events, setEvents] = useState<PublicEventSummaryResponse[]>([])
+  // Mã phiên tìm kiếm AI (rỗng khi không tìm bằng AI): gửi kèm khi bấm card để cộng điểm thưởng
+  const [searchSessionId, setSearchSessionId] = useState('')
   const [categories, setCategories] = useState<CategoryResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [totalElements, setTotalElements] = useState(0)
@@ -43,14 +50,20 @@ export function ExplorePage() {
   const setCategoryId = (value: number | 'all') => changeFilters({ categoryId: value })
   const setTimeFilter = (value: string) => changeFilters({ timeFilter: value })
   const searchString = searchParams.get('search') || undefined
-  const sort = searchParams.get('sort') === 'oldest' ? 'oldest' : 'newest'
+  const sortParam = searchParams.get('sort')
+  // Đang tìm theo từ khóa thì mặc định xếp theo độ liên quan (thứ tự AI trả về)
+  const defaultSort: SortMode = searchString ? 'relevant' : 'newest'
+  const sort: SortMode =
+    sortParam === 'oldest' || sortParam === 'newest' || (sortParam === 'relevant' && searchString)
+      ? sortParam
+      : defaultSort
 
   const handleSortChange = (newSort: string) => {
     const next = new URLSearchParams(searchParams)
-    if (newSort === 'oldest') {
-      next.set('sort', 'oldest')
-    } else {
+    if (newSort === defaultSort) {
       next.delete('sort')
+    } else {
+      next.set('sort', newSort)
     }
     next.delete('page')
     setSearchParams(next)
@@ -58,7 +71,7 @@ export function ExplorePage() {
 
   // Client-side sort fallback to guarantee immediate re-ordering
   const sortedEvents = useMemo(() => {
-    if (!events.length) return events
+    if (!events.length || sort === 'relevant') return events
     return [...events].sort((a, b) => {
       const timeA = new Date(a.startTime).getTime()
       const timeB = new Date(b.startTime).getTime()
@@ -112,14 +125,59 @@ export function ExplorePage() {
     return { from: undefined, to: undefined }
   }, [applied.timeFilter, applied.fromDate, applied.toDate])
 
+  // Tên thể loại đang lọc (kết quả AI chỉ có tên thể loại, không có id)
+  const filterCategoryName =
+    applied.categoryId === 'all' ? undefined : categories.find(c => c.id === applied.categoryId)?.name
+
   // Fetch events when filters change
   useEffect(() => {
+    // Chờ danh sách thể loại để lọc kết quả AI theo tên thể loại
+    if (searchString && applied.categoryId !== 'all' && !filterCategoryName) return
     const controller = new AbortController()
+    // Tìm bằng AI rồi áp bộ lọc thể loại / thành phố / ngày và phân trang trên trình duyệt.
+    // Trả về null nếu AI server lỗi để quay về tìm kiếm của backend.
+    async function searchWithAi(text: string, signal: AbortSignal) {
+      let list: PublicEventSummaryResponse[]
+      let sessionId: string
+      try {
+        const ai = await searchEventsByAi(text, AI_SEARCH_LIMIT, signal)
+        list = ai.events
+        sessionId = ai.sessionId
+      } catch (err) {
+        if (signal.aborted) throw err
+        return null
+      }
+      const from = effectiveDates.from ? utcDate(effectiveDates.from).getTime() : null
+      const to = effectiveDates.to ? utcDate(effectiveDates.to).getTime() : null
+      list = list.filter(event => {
+        const start = utcDate(event.startTime).getTime()
+        if (applied.categoryId !== 'all' && event.categoryName !== filterCategoryName) return false
+        if (applied.city !== 'all' && event.city !== applied.city) return false
+        if (from !== null && start < from) return false
+        if (to !== null && start > to) return false
+        return true
+      })
+      if (sort !== 'relevant') {
+        list = [...list].sort((a, b) => {
+          const diff = utcDate(a.startTime).getTime() - utcDate(b.startTime).getTime()
+          return sort === 'oldest' ? diff || a.id - b.id : -diff || b.id - a.id
+        })
+      }
+      const totalPages = Math.ceil(list.length / pageSize)
+      return {
+        content: list.slice(page * pageSize, (page + 1) * pageSize),
+        totalElements: list.length,
+        totalPages,
+        sessionId,
+      }
+    }
+
     async function fetchEvents() {
       setLoading(true)
       setError('')
       try {
-        const response = await getPublicEvents({
+        const aiResponse = searchString ? await searchWithAi(searchString, controller.signal) : null
+        const response = aiResponse ?? await getPublicEvents({
           page,
           size: pageSize,
           categoryId: applied.categoryId === 'all' ? undefined : applied.categoryId,
@@ -127,7 +185,7 @@ export function ExplorePage() {
           fromDate: effectiveDates.from,
           toDate: effectiveDates.to,
           search: searchString,
-          sort
+          sort: sort === 'relevant' ? 'newest' : sort
         }, controller.signal)
         if (controller.signal.aborted) return
         const lastPage = Math.max(0, response.totalPages - 1)
@@ -141,6 +199,7 @@ export function ExplorePage() {
           return
         }
         setEvents(response.content)
+        setSearchSessionId(aiResponse?.sessionId ?? '')
         setTotalElements(response.totalElements)
         setTotalPages(response.totalPages)
       } catch {
@@ -151,7 +210,7 @@ export function ExplorePage() {
     }
     void fetchEvents()
     return () => controller.abort()
-  }, [applied.categoryId, applied.city, effectiveDates, searchString, page, revision, sort, setSearchParams])
+  }, [applied.categoryId, applied.city, effectiveDates, searchString, page, revision, sort, setSearchParams, filterCategoryName])
 
   // Sync to URL when applying filters
   const applyFilters = () => {
@@ -331,6 +390,7 @@ export function ExplorePage() {
                       value={sort}
                       onChange={(e) => handleSortChange(e.target.value)}
                     >
+                      {searchString && <option value="relevant">Liên quan nhất</option>}
                       <option value="newest">Mới nhất</option>
                       <option value="oldest">Cũ nhất</option>
                     </select>
@@ -371,7 +431,7 @@ export function ExplorePage() {
               ) : sortedEvents.length > 0 ? (
                 <div className={styles.grid}>
                   {sortedEvents.map(event => (
-                    <EventCard key={event.id} event={event} />
+                    <EventCard key={event.id} event={event} linkState={searchSessionId ? { recSessionId: searchSessionId } : undefined} />
                   ))}
                 </div>
               ) : (
