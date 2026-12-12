@@ -39,8 +39,6 @@ export function EditUserDetail({
   const [birthDate, setBirthDate] = useState(user.dateOfBirth || '');
   const [city, setCity] = useState(user.city || 'TP. Hồ Chí Minh');
   void setCity;
-  const [preferredCategories, setPreferredCategories] = useState(user.preferredCategories || '');
-  void setPreferredCategories;
   const [pending, setPending] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [otpModalOpen, setOtpModalOpen] = useState(false);
@@ -120,7 +118,6 @@ export function EditUserDetail({
         phone: cleanPhone,
         dateOfBirth: birthDate || null,
         city: city || null,
-        preferredCategories: preferredCategories || null,
       });
       onSuccess({ ...updated, avatarUrl: avatarUrl || updated.avatarUrl });
     } catch (err: unknown) {
@@ -424,7 +421,7 @@ export function EditUserDetail({
           <div className={styles.fieldGroup}>
             <div className={styles.fieldLabelRow}>
               <label htmlFor="city">Thành phố sinh sống <span className={styles.requiredStar}>*</span></label>
-              <span className={styles.fieldSubNote}>AI ưu tiên gợi ý sự kiện gần bạn</span>
+              <span className={styles.fieldSubNote}>Thống kê khách theo khu vực</span>
             </div>
             <div className={styles.inputControlWrapper}>
               <span className={`material-symbols-outlined ${styles.fieldIcon}`}>location_on</span>
@@ -448,32 +445,10 @@ export function EditUserDetail({
               </select>
             </div>
             <p className={styles.fieldHelperText}>
-              Hệ thống AI sẽ tự động tăng điểm ưu tiên (+0.20) cho các sự kiện tổ chức tại thành phố này.
+              Ban tổ chức dùng thông tin này để thống kê khách hàng theo thành phố.
             </p>
           </div>
 
-          <div className={styles.fieldGroup}>
-            <div className={styles.fieldLabelRow}>
-              <label htmlFor="preferredCategories">Sở thích &amp; Thể loại quan tâm</label>
-              <span className={styles.fieldSubNote}>Định hình gu gợi ý</span>
-            </div>
-            <div className={styles.inputControlWrapper}>
-              <span className={`material-symbols-outlined ${styles.fieldIcon}`}>interests</span>
-              <input
-                id="preferredCategories"
-                name="preferredCategories"
-                type="text"
-                className={styles.formInput}
-                value={preferredCategories}
-                onChange={(e) => setPreferredCategories(e.target.value)}
-                placeholder="Ví dụ: Công nghệ & Hội thảo, Kinh doanh & Khởi nghiệp, Âm nhạc..."
-                disabled={pending}
-              />
-            </div>
-            <p className={styles.fieldHelperText}>
-              Nhập các thể loại bạn quan tâm, phân cách bằng dấu phẩy để AI định hình gợi ý.
-            </p>
-          </div>
           */}
 
           {/* Mật khẩu & Bảo mật */}
