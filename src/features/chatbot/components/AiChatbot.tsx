@@ -67,7 +67,9 @@ function time(value: string) {
 
 export function AiChatbot() {
   const { user, loading } = useAuth()
-  return user && !loading ? <ChatSession key={`${user.id}-${user.role}`} user={user} /> : null
+  // Nhà tổ chức dùng trang "Trợ lý dữ liệu AI" (hỏi đáp trên số liệu bằng SQL) thay cho bong bóng chat
+  if (!user || loading || user.role === 'ORGANIZER') return null
+  return <ChatSession key={`${user.id}-${user.role}`} user={user} />
 }
 
 function ChatSession({ user }: { user: User }) {

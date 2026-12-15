@@ -5,7 +5,7 @@ import type { PublicEventDetailResponse } from '../types/event'
 import { utcDate } from '../booking-display'
 import { customerEventState, ticketSalesLabels } from '../event-sales'
 import { useAuth } from '../../auth/hooks/useAuth'
-import { RecommendationSection, useViewTracking } from '../../recommendation'
+import { SimilarEventsSection, useViewTracking } from '../../recommendation'
 import type { RecommendNavigationState } from '../../recommendation'
 import { EventCard } from '../components/EventCard'
 import { CustomerHeader } from '../components/CustomerHeader'
@@ -321,11 +321,8 @@ export function EventDetailPage() {
       </section>
 
       {/* SỰ KIỆN TƯƠNG TỰ (AI service). AI không trả lời được thì dùng danh sách gợi ý của backend */}
-      <RecommendationSection
-        kind="similar"
+      <SimilarEventsSection
         eventId={event.id}
-        title="Có thể bạn cũng thích"
-        subtitle="Sự kiện có nội dung gần giống"
         fallback={event.suggestedEvents && event.suggestedEvents.length > 0 && (
           <section className={styles.recommendationSection}>
             <div className={styles.recommendationContainer}>

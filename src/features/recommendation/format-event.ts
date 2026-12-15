@@ -1,4 +1,4 @@
-import type { RecommendedEvent, RecommendKind } from './types/recommendation'
+import type { RecommendedEvent } from './types/recommendation'
 
 const TIME_ZONE = 'Asia/Ho_Chi_Minh'
 
@@ -20,16 +20,21 @@ export function formatPrice(price: number) {
   return price > 0 ? `${new Intl.NumberFormat('vi-VN').format(price)} VNĐ` : 'Miễn phí'
 }
 
-/** Lý do sự kiện được gợi ý, hiện trên card để user (và người chấm) hiểu vì sao */
-export function recommendReason(kind: RecommendKind, event: RecommendedEvent): string {
-  switch (kind) {
-    case 'interest':
+/** Lý do 1 sự kiện có trong mục "Gợi ý cho bạn" */
+export function feedReason(event: RecommendedEvent): string {
+  switch (event.feedSource) {
+    case 'favorite':
       return 'Bạn đang quan tâm'
-    case 'related':
-      return 'Liên quan sở thích của bạn'
-    case 'hot':
-      return event.soldTicketCount != null ? `${event.soldTicketCount} vé đã bán` : 'Đang hot'
     case 'similar':
-      return event.similarity != null ? `Giống ${Math.round(event.similarity * 100)}%` : 'Sự kiện tương tự'
+      return 'Giống sự kiện bạn thích'
+    case 'hot':
+      return 'Đang hot'
+    default:
+      return 'Sắp diễn ra'
   }
+}
+
+/** Lý do ở mục "Có thể bạn cũng thích" (trang chi tiết) */
+export function similarReason(event: RecommendedEvent): string {
+  return event.similarity != null ? `Giống ${Math.round(event.similarity * 100)}%` : 'Sự kiện tương tự'
 }

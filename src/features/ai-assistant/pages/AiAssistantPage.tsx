@@ -91,7 +91,17 @@ export function AiAssistantPage() {
             )}
 
             {assistant.messages.map((message) => (
-              <ChatMessage key={message.key} message={message} />
+              <ChatMessage
+                key={message.key}
+                message={message}
+                // Chỉ câu trả lời mới nhất có nút gợi ý (câu cũ đã qua rồi)
+                onSuggestion={
+                  message.key === lastMessageKey
+                    ? (question) => void assistant.sendQuestion(question)
+                    : undefined
+                }
+                disabled={assistant.sending}
+              />
             ))}
             <div ref={bottomRef} />
           </div>

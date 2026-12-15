@@ -6,9 +6,11 @@ import styles from './EventCard.module.css'
 
 interface EventCardProps {
   event: PublicEventSummaryResponse
+  /** Router state gửi kèm khi bấm (ví dụ mã phiên tìm kiếm AI để cộng điểm) */
+  linkState?: unknown
 }
 
-export function EventCard({ event }: EventCardProps) {
+export function EventCard({ event, linkState }: EventCardProps) {
   const state = customerEventState(event)
   const startDate = utcDate(event.startTime)
   const timeZone = 'Asia/Ho_Chi_Minh'
@@ -113,7 +115,7 @@ export function EventCard({ event }: EventCardProps) {
           <span className={styles.priceLabel}>Giá vé từ</span>
           <span className={styles.priceValue}>{formattedPrice}</span>
         </div>
-        <Link to={`/customer/events/${event.id}`} className={styles.actionBtn}>
+        <Link to={`/customer/events/${event.id}`} state={linkState} className={styles.actionBtn}>
           <span>{state.canBook ? 'Mua vé' : 'Xem chi tiết'}</span>
           <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
         </Link>

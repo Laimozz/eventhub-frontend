@@ -10,6 +10,7 @@ import { OrganizerStaffDispatchPage } from '../features/organizer/pages/Organize
 import { OrganizerWalletPage } from '../features/organizer/pages/OrganizerWalletPage'
 import { OrganizerReportsPage } from '../features/organizer/pages/OrganizerReportsPage'
 import { OrganizerBookingsPage } from '../features/organizer/pages/OrganizerBookingsPage'
+import { AiAssistantPage } from '../features/ai-assistant'
 import { CreateEventPage } from '../features/events/pages/CreateEventPage'
 import { OrganizerEventsPage } from '../features/events/pages/OrganizerEventsPage'
 import { EventDetailPage } from '../features/events/pages/EventDetailPage'
@@ -126,6 +127,7 @@ export function AppRouter() {
             <Route path="staffs" element={<OrganizerStaffDispatchPage />} />
             <Route path="bookings" element={<OrganizerBookingsPage />} />
             <Route path="reports" element={<OrganizerReportsPage />} />
+            <Route path="ai-assistant" element={<AiAssistantPage />} />
             <Route path="wallet" element={<OrganizerWalletPage />} />
             <Route path="profile" element={<OrganizerUserDetailPage />} />
           </Route>
