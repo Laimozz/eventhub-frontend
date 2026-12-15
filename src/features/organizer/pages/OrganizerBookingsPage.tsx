@@ -794,7 +794,7 @@ export function OrganizerBookingsPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#9d174d', fontWeight: 700, fontSize: '13px' }}>
                           <CreditCard size={16} /> Thông tin hoàn tiền
                         </div>
-                        <div style={{ display: 'flex', gap: '20px', marginTop: '6px', fontSize: '13px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 20px', marginTop: '6px', fontSize: '13px' }}>
                           <span>Mã hoàn: <strong>{bookingDetail.refund.refundTransactionId}</strong></span>
                           <span>Số tiền: <strong>{bookingDetail.refund.formattedAmount}</strong></span>
                           <span>Trạng thái: <strong>{bookingDetail.refund.status}</strong></span>

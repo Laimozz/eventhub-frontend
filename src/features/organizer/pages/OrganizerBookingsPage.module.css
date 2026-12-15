@@ -5,7 +5,8 @@
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 8px 0 48px;
+  padding: 20px 24px 48px;
+  box-sizing: border-box;
   color: #191c1e;
   font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -197,6 +198,7 @@
   font-weight: 800;
   color: #0f172a;
   line-height: 28px;
+  word-break: break-word;
 }
 
 .kpiSub {
@@ -213,6 +215,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
@@ -361,6 +364,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
@@ -368,12 +373,16 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: 13px;
   color: #64748b;
 }
 
 .tableWrapper {
+  width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .table {
@@ -647,7 +656,7 @@
 
 .detailGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 16px;
 }
 
@@ -688,6 +697,8 @@
 .detailRow strong {
   color: #1e293b;
   text-align: right;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .detailSectionTitle {
@@ -732,5 +743,188 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .container {
+    padding: 16px 14px 36px;
+    gap: 18px;
+  }
+
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .title {
+    font-size: 22px;
+    line-height: 30px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .headerActions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .refreshBtn,
+  .exportBtn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 9px 14px;
+  }
+
+  .filterCard {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .filterRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .searchBox {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+
+  .selectGroup {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .statusTabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .statusTabBtn {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .dateFilterRow {
+    gap: 8px;
+  }
+
+  .dateInput {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+
+  .tableCard {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .table th,
+  .table td {
+    padding: 10px 10px;
+    font-size: 12px;
+  }
+
+  .eventCell {
+    max-width: 180px;
+  }
+
+  .pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .pageControls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .modalOverlay {
+    padding: 10px;
+  }
+
+  .modalContent {
+    max-height: 92vh;
+    border-radius: 14px;
+  }
+
+  .modalHeader {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .modalTitleWrap {
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .modalTitle {
+    font-size: 16px;
+  }
+
+  .modalBody {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .detailGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .detailCard {
+    padding: 14px;
+  }
+
+  .modalFooter {
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 12px 12px 32px;
+  }
+
+  .kpiCard {
+    padding: 12px 14px;
+  }
+
+  .kpiValue {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .detailRow {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .detailRow strong {
+    text-align: left;
+  }
+}
+
+@media (max-width: 380px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
   }
 }
