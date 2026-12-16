@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
 import {
-  Calendar,
   CheckCircle2,
   Clock,
   CreditCard,
   Download,
   Eye,
-  Filter,
   RefreshCw,
   Search,
   Ticket,
@@ -325,7 +323,6 @@ export function OrganizerBookingsPage() {
           {/* Event dropdown */}
           <div className={styles.selectGroup}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Filter size={15} style={{ color: '#64748b' }} />
               <select
                 className={styles.select}
                 value={selectedEventId}
@@ -372,7 +369,6 @@ export function OrganizerBookingsPage() {
           </div>
 
           <div className={styles.dateFilterRow} style={{ borderTop: 'none', paddingTop: 0 }}>
-            <Calendar size={15} style={{ color: '#64748b' }} />
             <span>Từ:</span>
             <input
               type="date"

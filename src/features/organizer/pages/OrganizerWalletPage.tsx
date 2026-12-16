@@ -577,9 +577,6 @@ export function OrganizerWalletPage() {
             <div className={styles.sectionHeader}>
               <div>
                 <h3 className={styles.sectionTitle}>Lịch sử yêu cầu rút tiền</h3>
-                <p className={styles.sectionSubtitle}>
-                  Chi tiết danh sách các giao dịch giải ngân về tài khoản doanh nghiệp (UC 26)
-                </p>
               </div>
 
               {/* Search Box */}

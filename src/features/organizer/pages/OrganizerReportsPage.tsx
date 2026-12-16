@@ -10,7 +10,6 @@ import {
   Search,
   Ticket,
   TrendingUp,
-  UserCheck,
 } from 'lucide-react'
 import {
   exportOrganizerReportCsv,
@@ -129,7 +128,7 @@ export function OrganizerReportsPage() {
           </div>
           <h1 className={styles.title}>Báo cáo &amp; Thống kê</h1>
           <p className={styles.subtitle}>
-            Theo dõi chi tiết doanh thu, tiến độ bán vé, tỷ lệ lấp đầy và tình hình check-in thực tế
+            Theo dõi chi tiết doanh thu, tiến độ bán vé và tỷ lệ lấp đầy của các sự kiện
           </p>
         </div>
 
@@ -319,85 +318,35 @@ export function OrganizerReportsPage() {
                 </div>
               </div>
             </div>
-
-            {/* Card 4: Check-in & Tỷ lệ soát vé */}
-            <div className={styles.kpiCard}>
-              <div className={styles.kpiTop}>
-                <span className={styles.kpiLabel}>Lượt Check-in thực tế</span>
-                <div className={`${styles.kpiIconWrap} ${styles.amber}`}>
-                  <UserCheck size={20} />
-                </div>
-              </div>
-              <div className={styles.kpiMainValue}>
-                {data.summary.totalCheckedIn.toLocaleString('vi-VN')}
-                <span style={{ fontSize: '15px', fontWeight: 500, color: '#64748b', marginLeft: '6px' }}>
-                  / {data.summary.totalTicketsSold.toLocaleString('vi-VN')}
-                </span>
-              </div>
-              <div className={styles.kpiSubDetails}>
-                <div className={styles.kpiSubRow}>
-                  <span>Tỷ lệ check-in:</span>
-                  <strong style={{ color: '#d97706' }}>{data.summary.formattedCheckinRate}</strong>
-                </div>
-                <div className={styles.kpiSubRow}>
-                  <span>Chưa soát vé:</span>
-                  <span>
-                    {(data.summary.totalTicketsSold - data.summary.totalCheckedIn).toLocaleString('vi-VN')} khách
-                  </span>
-                </div>
-              </div>
-            </div>
           </div>
 
-          {/* 4. Phân bổ: Thể loại sự kiện & Trạng thái đơn hàng */}
-          <div className={styles.twoColGrid}>
-            {/* Box A: Theo thể loại */}
-            <div className={styles.sectionCard}>
-              <h3 className={styles.sectionCardTitle}>Tỷ trọng doanh thu theo thể loại sự kiện</h3>
-              {data.categories && data.categories.length > 0 ? (
-                <div className={styles.breakdownList}>
-                  {data.categories.map((cat) => (
-                    <div key={cat.categoryId} className={styles.breakdownItem}>
-                      <div className={styles.breakdownInfo}>
-                        <span className={styles.breakdownName}>
-                          {cat.categoryName} ({cat.eventCount} sự kiện)
-                        </span>
-                        <span className={styles.breakdownFigures}>
-                          <strong>{cat.formattedRevenue}</strong> ({cat.revenueShare}%)
-                        </span>
-                      </div>
-                      <div className={styles.breakdownBarTrack}>
-                        <div
-                          className={styles.breakdownBarFill}
-                          style={{ width: `${Math.min(100, Math.max(4, cat.revenueShare))}%` }}
-                        />
-                      </div>
+          {/* 4. Phân bổ theo thể loại sự kiện */}
+          <div className={styles.sectionCard}>
+            <h3 className={styles.sectionCardTitle}>Tỷ trọng doanh thu theo thể loại sự kiện</h3>
+            {data.categories && data.categories.length > 0 ? (
+              <div className={styles.breakdownList}>
+                {data.categories.map((cat) => (
+                  <div key={cat.categoryId} className={styles.breakdownItem}>
+                    <div className={styles.breakdownInfo}>
+                      <span className={styles.breakdownName}>
+                        {cat.categoryName} ({cat.eventCount} sự kiện)
+                      </span>
+                      <span className={styles.breakdownFigures}>
+                        <strong>{cat.formattedRevenue}</strong> ({cat.revenueShare}%)
+                      </span>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <p style={{ color: '#64748b', fontSize: '13px' }}>Chưa có số liệu danh mục sự kiện</p>
-              )}
-            </div>
-
-            {/* Box B: Theo trạng thái đơn hàng */}
-            <div className={styles.sectionCard}>
-              <h3 className={styles.sectionCardTitle}>Phân bổ trạng thái đơn đặt vé</h3>
-              {data.orderStatuses && data.orderStatuses.length > 0 ? (
-                <div className={styles.statusPillsGrid}>
-                  {data.orderStatuses.map((st) => (
-                    <div key={st.status} className={styles.statusPillCard}>
-                      <span className={styles.statusPillLabel}>{st.statusLabel}</span>
-                      <span className={styles.statusPillCount}>{st.orderCount} đơn</span>
-                      <span className={styles.statusPillAmount}>{st.formattedTotalAmount}</span>
-                      <span style={{ fontSize: '11px', color: '#64748b' }}>{st.percentage}% tổng đơn</span>
+                    <div className={styles.breakdownBarTrack}>
+                      <div
+                        className={styles.breakdownBarFill}
+                        style={{ width: `${Math.min(100, Math.max(4, cat.revenueShare))}%` }}
+                      />
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <p style={{ color: '#64748b', fontSize: '13px' }}>Chưa có dữ liệu đơn hàng</p>
-              )}
-            </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p style={{ color: '#64748b', fontSize: '13px' }}>Chưa có số liệu danh mục sự kiện</p>
+            )}
           </div>
 
           {/* 6. Bảng Hiệu suất theo từng sự kiện */}
@@ -407,7 +356,7 @@ export function OrganizerReportsPage() {
                 <h3 style={{ margin: 0, fontSize: '17px', color: '#0f172a' }}>
                   Hiệu suất chi tiết từng sự kiện ({filteredEvents.length})
                 </h3>
-                <small style={{ color: '#64748b' }}>So sánh doanh thu, tỷ lệ bán và tỷ lệ check-in</small>
+                <small style={{ color: '#64748b' }}>So sánh doanh thu và tỷ lệ bán vé từng sự kiện</small>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -444,9 +393,8 @@ export function OrganizerReportsPage() {
                     <th>Sự kiện</th>
                     <th>Thể loại</th>
                     <th>Trạng thái</th>
-                    <th>Vé bán / Sức chứa</th>
+                    <th>Vé bán / Tổng số vé</th>
                     <th>Doanh thu (VNĐ)</th>
-                    <th>Check-in thực tế</th>
                     <th>Thao tác</th>
                   </tr>
                 </thead>
@@ -514,22 +462,6 @@ export function OrganizerReportsPage() {
                             </strong>
                           </td>
                           <td>
-                            <div className={styles.progressCell}>
-                              <div className={styles.progressLabel}>
-                                <span>
-                                  {ev.checkedInTickets} / {ev.soldTickets} khách
-                                </span>
-                                <span style={{ color: '#0284c7' }}>{ev.checkinRate}%</span>
-                              </div>
-                              <div className={styles.miniTrack}>
-                                <div
-                                  className={`${styles.miniFill} ${styles.blue}`}
-                                  style={{ width: `${Math.min(100, ev.checkinRate)}%` }}
-                                />
-                              </div>
-                            </div>
-                          </td>
-                          <td>
                             <Link
                               to={`/organizer/events/${ev.eventId}`}
                               style={{
@@ -547,7 +479,7 @@ export function OrganizerReportsPage() {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={7} style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
+                      <td colSpan={6} style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
                         Không tìm thấy sự kiện nào khớp với điều kiện tìm kiếm
                       </td>
                     </tr>
@@ -556,75 +488,6 @@ export function OrganizerReportsPage() {
               </table>
             </div>
           </div>
-
-          {/* 7. Bảng Chi tiết theo Hạng / Loại vé */}
-          {data.ticketTypes && data.ticketTypes.length > 0 && (
-            <div className={styles.tableCard}>
-              <div className={styles.tableHeaderRow}>
-                <div>
-                  <h3 style={{ margin: 0, fontSize: '17px', color: '#0f172a' }}>
-                    Hiệu quả theo loại vé / hạng vé ({data.ticketTypes.length})
-                  </h3>
-                  <small style={{ color: '#64748b' }}>Đánh giá nhu cầu mua vé từng phân khúc</small>
-                </div>
-              </div>
-
-              <div className={styles.tableWrapper}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Loại vé</th>
-                      <th>Thuộc sự kiện</th>
-                      <th>Đơn giá</th>
-                      <th>Đã bán / Phát hành</th>
-                      <th>Tỷ lệ bán</th>
-                      <th>Doanh thu</th>
-                      <th>Tỷ trọng đóng góp</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.ticketTypes.map((tt) => (
-                      <tr key={tt.ticketTypeId}>
-                        <td>
-                          <strong style={{ color: '#0f172a' }}>{tt.ticketName}</strong>
-                        </td>
-                        <td>
-                          <span style={{ color: '#475569' }}>{tt.eventName}</span>
-                        </td>
-                        <td>
-                          <span style={{ fontWeight: 600 }}>{tt.formattedPrice}</span>
-                        </td>
-                        <td>
-                          <span>
-                            {tt.soldQuantity} / {tt.totalQuantity} vé
-                          </span>
-                        </td>
-                        <td>
-                          <span style={{ fontWeight: 700, color: '#00874c' }}>
-                            {tt.salesRate}%
-                          </span>
-                        </td>
-                        <td>
-                          <strong style={{ color: '#0f172a' }}>{tt.formattedRevenue}</strong>
-                        </td>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <div className={styles.miniTrack} style={{ width: '60px' }}>
-                              <div
-                                className={styles.miniFill}
-                                style={{ width: `${Math.min(100, tt.revenueShare)}%` }}
-                              />
-                            </div>
-                            <span style={{ fontSize: '12px', fontWeight: 600 }}>{tt.revenueShare}%</span>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
         </>
       )}
     </div>

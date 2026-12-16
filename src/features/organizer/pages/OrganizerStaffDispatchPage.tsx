@@ -8,9 +8,7 @@ import {
   ChevronRight,
   Home,
   MapPin,
-  QrCode,
   Search,
-  ShieldCheck,
   Ticket,
   Users,
 } from 'lucide-react'
@@ -161,28 +159,6 @@ export function OrganizerStaffDispatchPage() {
             <CheckCircle2 size={26} />
           </div>
         </div>
-
-        {/* Metric 4 */}
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiContent}>
-            <p className={styles.kpiLabel}>Tỷ lệ check-in trung bình</p>
-            <div className={styles.kpiValRow}>
-              <span className={`${styles.kpiNumber} ${styles.textGreen}`}>
-                {summary ? `${summary.avgCheckinRate}%` : '0%'}
-              </span>
-              <span className={styles.kpiSubMini}>tổng các sự kiện</span>
-            </div>
-            <div className={styles.kpiTrack}>
-              <div
-                className={styles.kpiFill}
-                style={{ width: `${Math.min(100, summary?.avgCheckinRate ?? 0)}%` }}
-              />
-            </div>
-          </div>
-          <div className={`${styles.kpiIconBox} ${styles.iconMint}`}>
-            <QrCode size={26} />
-          </div>
-        </div>
       </div>
 
       {/* 3. Toolbar: Search & Filter Tabs */}
@@ -257,7 +233,6 @@ export function OrganizerStaffDispatchPage() {
             const alloc = allocations.get(event.id)
             const assignedCount = alloc?.assignedStaffCount ?? 0
             const activeCount = alloc?.activeStaffCount ?? 0
-            const staffNames = alloc?.staffNames || ''
             const isFinished = event.status === 'COMPLETED' || event.status === 'CANCELED'
             const isNeedStaff = !isFinished && assignedCount === 0
 
@@ -357,29 +332,8 @@ export function OrganizerStaffDispatchPage() {
                     </div>
                   </div>
 
-                  {/* Staffing breakdown */}
-                  {isFinished ? (
-                    <div className={styles.pastResultsBox}>
-                      <div className={styles.gatesHeader}>
-                        <span className={styles.gatesTitle}>Kết quả vận hành:</span>
-                        <span className={styles.gatesTarget}>Đã hoàn tất kiểm soát vé</span>
-                      </div>
-                      <div className={styles.pastResultRow}>
-                        <div className={styles.pastResultLeft}>
-                          <ShieldCheck size={18} className={styles.metaIconPrimary} />
-                          <span>Tổng số nhân viên phục vụ sự kiện: {assignedCount} Staff</span>
-                        </div>
-                        <span className={styles.metaTextBold} style={{ color: '#006d3d' }}>
-                          Hoàn tất ✓
-                        </span>
-                      </div>
-                      {staffNames && (
-                        <div className={styles.staffAvatarsRow} style={{ marginTop: '8px' }}>
-                          <span className={styles.staffNames}>Nhân viên: {staffNames}</span>
-                        </div>
-                      )}
-                    </div>
-                  ) : isNeedStaff ? (
+                  {/* Chỉ giữ cảnh báo cho sự kiện chưa phân công nhân viên */}
+                  {isNeedStaff && (
                     <div className={styles.calloutAlert}>
                       <AlertCircle size={20} className={styles.calloutIcon} />
                       <div>
@@ -387,50 +341,6 @@ export function OrganizerStaffDispatchPage() {
                         <p className={styles.calloutDesc}>
                           Sự kiện chưa có nhân viên soát vé. Nhấn "Bắt đầu phân công Staff" bên dưới để gán nhân viên vào sự kiện.
                         </p>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className={styles.gatesBox}>
-                      <div className={styles.gatesHeader}>
-                        <span className={styles.gatesTitle}>Bố trí soát vé:</span>
-                        <span className={styles.gatesTarget}>
-                          {activeCount} Staff đã kích hoạt ứng dụng
-                        </span>
-                      </div>
-
-                      <div className={styles.gatesGrid3}>
-                        <div className={styles.gateCol}>
-                          <div className={styles.gateLabel}>Tổng nhân viên</div>
-                          <div className={styles.gateStaffVal}>{assignedCount} Staff</div>
-                          <div className={styles.gateSub}>Đã phân công</div>
-                        </div>
-                        <div className={styles.gateCol}>
-                          <div className={styles.gateLabel}>Sẵn sàng trực</div>
-                          <div className={`${styles.gateStaffVal} ${styles.textGreen}`}>
-                            {activeCount} Staff
-                          </div>
-                          <div className={styles.gateSub}>Đang hoạt động</div>
-                        </div>
-                        <div className={styles.gateCol}>
-                          <div className={styles.gateLabel}>Chờ kích hoạt</div>
-                          <div className={styles.gateStaffVal}>
-                            {Math.max(0, assignedCount - activeCount)} Staff
-                          </div>
-                          <div className={styles.gateSub}>Chờ đăng nhập</div>
-                        </div>
-                      </div>
-
-                      {/* Assigned Staff Names */}
-                      <div className={styles.staffAvatarsRow}>
-                        <div className={styles.avatarGroup}>
-                          <Users size={18} className={styles.metaIconPrimary} />
-                          <span className={styles.staffNames}>
-                            {staffNames ? `Nhân viên: ${staffNames}` : 'Chưa có thông tin nhân viên'}
-                          </span>
-                        </div>
-                        <span className={activeCount > 0 ? styles.textActiveStatus : styles.textSecondaryStatus}>
-                          {activeCount > 0 ? `${activeCount} nhân viên sẵn sàng` : 'Chờ kích hoạt'}
-                        </span>
                       </div>
                     </div>
                   )}
