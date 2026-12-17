@@ -5,9 +5,16 @@
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 8px 0 40px;
+  padding: 20px 28px 40px;
+  box-sizing: border-box;
   color: #191c1e;
   font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 16px 16px 32px;
+  }
 }
 
 /* 1. Header & Controls */
@@ -731,12 +738,6 @@
   gap: 16px;
 }
 
-@media (min-width: 1024px) {
-  .middleGrid {
-    grid-template-columns: 8fr 4fr;
-  }
-}
-
 .chartCard, .perfCard {
   padding: 24px;
   border-radius: 16px;
@@ -868,10 +869,16 @@
 
 /* Performance Card */
 .perfList {
-  margin-top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .perfList {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .perfItem {

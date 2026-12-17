@@ -5,7 +5,7 @@ import type { AssistantConversation, ChatAnswer, MessagePage } from '../types/ai
 // AI service đọc JWT trong cookie, chỉ nhận tài khoản có role ORGANIZER.
 const CHAT_PREFIX = '/ai-service/chat'
 
-// AI phải viết SQL rồi chạy SQL: lâu hơn nhiều so với timeout mặc định 15 giây của httpClient
+// AI phải đọc câu hỏi rồi lấy số liệu: lâu hơn nhiều so với timeout mặc định 15 giây của httpClient
 const CHAT_TIMEOUT_MS = 100_000
 
 export async function askQuestion(question: string, conversationId: number, signal?: AbortSignal) {

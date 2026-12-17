@@ -1,41 +1,21 @@
 import { useState } from 'react'
-import { Code } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import type { AnswerDetail, ResultCell, ResultRow } from '../types/ai-assistant'
+import { columnLabel, formatCell, usefulColumns } from '../result-columns'
 import styles from './AnswerResult.module.css'
 
 interface AnswerResultProps {
   answer: AnswerDetail
 }
 
-// AI service trả tối đa 200 dòng. Chỉ hiện bớt để khung chat không quá dài
-const VISIBLE_ROW_LIMIT = 50
+/** Số dòng hiện lúc đầu, phần còn lại nằm sau nút "Xem thêm" */
+const CARD_PREVIEW = 5
+const TABLE_PREVIEW = 8
+/** Mỗi card chỉ hiện 2 số liệu đầu (AI xếp cột quan trọng trước), mở rộng mới hiện hết */
+const CARD_STATS = 2
 
-/** Cột xếp hạng do AI thêm (ROW_NUMBER): card hiện thành huy hiệu "#1" thay vì 1 dòng số liệu */
+/** Cột xếp hạng do AI thêm (ROW_NUMBER): card hiện thành huy hiệu "1" thay vì 1 dòng số liệu */
 const RANK_COLUMN = 'Hạng'
-
-// Ngày giờ dạng ISO từ AI service: "2026-11-13T15:00:00" hoặc "2026-11-13"
-const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
-
-const numberFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 })
-const dateTimeFormat = new Intl.DateTimeFormat('vi-VN', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-const dateFormat = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
-
-function formatCell(value: ResultCell) {
-  if (value === null || value === '') return '—'
-  if (typeof value === 'number') return numberFormat.format(value)
-  if (typeof value === 'boolean') return value ? 'Có' : 'Không'
-  // Giờ trong kết quả đã là giờ Việt Nam (AI cộng 7 tiếng), chỉ đổi cách viết
-  if (ISO_DATE_TIME.test(value)) return dateTimeFormat.format(new Date(value.slice(0, 19)))
-  if (ISO_DATE.test(value)) return dateFormat.format(new Date(`${value}T00:00:00`))
-  return value
-}
 
 /**
  * Kết quả 1 câu trả lời của AI. Không cần biết trước các cột (mỗi câu hỏi ra 1 kiểu dữ liệu),
@@ -45,91 +25,84 @@ function formatCell(value: ResultCell) {
  *   table  - bảng
  */
 export function AnswerResult({ answer }: AnswerResultProps) {
-  const [showSql, setShowSql] = useState(false)
-  const rows = answer.rows
-  const columns = rows.length > 0 ? Object.keys(rows[0]) : []
-  const visibleRows = rows.slice(0, VISIBLE_ROW_LIMIT)
+  const [expanded, setExpanded] = useState(false)
+  const { rows } = answer
+  const columns = usefulColumns(rows, answer.image_column)
+  // Cột ảnh trống ở mọi dòng đã bị bỏ: không dành chỗ cho ảnh nữa
+  const imageColumn = columns.includes(answer.image_column) ? answer.image_column : ''
 
-  let body
-  if (rows.length === 0) {
-    body = <p className={styles.empty}>Câu truy vấn không trả về dòng nào.</p>
-  } else if (answer.view === 'cards') {
-    body = (
-      <ResultCards
-        rows={visibleRows}
-        columns={columns}
-        titleColumn={answer.title_column}
-        imageColumn={answer.image_column}
-      />
+  if (answer.view === 'number') {
+    return (
+      <div className={styles.wrapper}>
+        <ResultNumber row={rows[0]} columns={columns} />
+      </div>
     )
-  } else if (answer.view === 'number') {
-    body = <ResultNumber row={rows[0]} columns={columns} />
-  } else {
-    body = <ResultTable rows={visibleRows} columns={columns} imageColumn={answer.image_column} />
   }
+
+  const isCards = answer.view === 'cards'
+  const preview = isCards ? CARD_PREVIEW : TABLE_PREVIEW
+  const visibleRows = expanded ? rows : rows.slice(0, preview)
+  const statColumns = columns.filter(
+    (column) => column !== answer.title_column && column !== imageColumn && column !== RANK_COLUMN,
+  )
+  const hiddenRows = rows.length - preview
+  const canExpand = hiddenRows > 0 || (isCards && statColumns.length > CARD_STATS)
 
   return (
     <div className={styles.wrapper}>
-      {body}
+      {isCards ? (
+        <ResultCards
+          rows={visibleRows}
+          statColumns={expanded ? statColumns : statColumns.slice(0, CARD_STATS)}
+          hasRank={columns.includes(RANK_COLUMN)}
+          titleColumn={answer.title_column}
+          imageColumn={imageColumn}
+        />
+      ) : (
+        <ResultTable rows={visibleRows} columns={columns} imageColumn={imageColumn} />
+      )}
 
-      <div className={styles.footer}>
-        <span>
-          {rows.length > VISIBLE_ROW_LIMIT
-            ? `Hiện ${VISIBLE_ROW_LIMIT} / ${rows.length} dòng`
-            : `${rows.length} dòng`}
-        </span>
-        {answer.sql && (
-          <button
-            type="button"
-            className={styles.sqlToggle}
-            aria-expanded={showSql}
-            onClick={() => setShowSql(!showSql)}
-          >
-            <Code size={14} />
-            {showSql ? 'Ẩn SQL' : 'Xem SQL'}
-          </button>
-        )}
-      </div>
-      {showSql && <pre className={styles.sql}>{answer.sql}</pre>}
+      {canExpand && (
+        <button
+          type="button"
+          className={styles.more}
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? 'Thu gọn' : hiddenRows > 0 ? `Xem thêm ${hiddenRows} dòng` : 'Xem chi tiết'}
+          <ChevronDown size={15} className={expanded ? styles.moreOpen : undefined} />
+        </button>
+      )}
     </div>
   )
 }
 
 interface ResultCardsProps {
   rows: ResultRow[]
-  columns: string[]
+  statColumns: string[]
+  hasRank: boolean
   titleColumn: string
   imageColumn: string
 }
 
-function ResultCards({ rows, columns, titleColumn, imageColumn }: ResultCardsProps) {
-  const hasRank = columns.includes(RANK_COLUMN)
-  // Các cột còn lại (không phải tên, ảnh, hạng) là số liệu của card
-  const statColumns = columns.filter(
-    (column) => column !== titleColumn && column !== imageColumn && !(hasRank && column === RANK_COLUMN),
-  )
-
+function ResultCards({ rows, statColumns, hasRank, titleColumn, imageColumn }: ResultCardsProps) {
   return (
     <ul className={styles.cards}>
       {rows.map((row, index) => {
         const title = titleColumn ? String(row[titleColumn] ?? '') : ''
         return (
           <li key={index} className={styles.card}>
+            {hasRank && <span className={styles.rank}>{formatCell(row[RANK_COLUMN], RANK_COLUMN)}</span>}
             {imageColumn && <CardImage url={row[imageColumn]} name={title} />}
-            <div className={styles.cardBody}>
-              <div className={styles.cardHead}>
-                {hasRank && <span className={styles.rank}>#{formatCell(row[RANK_COLUMN])}</span>}
-                {title && <strong className={styles.cardTitle}>{title}</strong>}
-              </div>
-              <dl className={styles.stats}>
-                {statColumns.map((column) => (
-                  <div key={column} className={styles.stat}>
-                    <dt>{column}</dt>
-                    <dd>{formatCell(row[column])}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            {title && <strong className={styles.cardTitle} title={title}>{title}</strong>}
+            <dl className={styles.stats}>
+              {statColumns.map((column) => (
+                <div key={column} className={styles.stat}>
+                  <dt>{columnLabel(column)}</dt>
+                  <dd>{formatCell(row[column], column)}</dd>
+                </div>
+              ))}
+            </dl>
           </li>
         )
       })}
@@ -165,14 +138,14 @@ function ResultNumber({ row, columns }: { row: ResultRow; columns: string[] }) {
   const [mainColumn, ...otherColumns] = columns
   return (
     <div className={styles.number}>
-      <span className={styles.numberLabel}>{mainColumn}</span>
-      <strong className={styles.numberValue}>{formatCell(row[mainColumn])}</strong>
+      <span className={styles.numberLabel}>{columnLabel(mainColumn)}</span>
+      <strong className={styles.numberValue}>{formatCell(row[mainColumn], mainColumn)}</strong>
       {otherColumns.length > 0 && (
         <dl className={styles.numberOthers}>
           {otherColumns.map((column) => (
             <div key={column}>
-              <dt>{column}</dt>
-              <dd>{formatCell(row[column])}</dd>
+              <dt>{columnLabel(column)}</dt>
+              <dd>{formatCell(row[column], column)}</dd>
             </div>
           ))}
         </dl>
@@ -194,7 +167,7 @@ function ResultTable({ rows, columns, imageColumn }: ResultTableProps) {
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column} scope="col">{column}</th>
+              <th key={column} scope="col">{columnLabel(column)}</th>
             ))}
           </tr>
         </thead>
@@ -216,7 +189,7 @@ function ResultTable({ rows, columns, imageColumn }: ResultTableProps) {
                 }
                 return (
                   <td key={column} className={typeof value === 'number' ? styles.numberCell : undefined}>
-                    {formatCell(value)}
+                    {formatCell(value, column)}
                   </td>
                 )
               })}

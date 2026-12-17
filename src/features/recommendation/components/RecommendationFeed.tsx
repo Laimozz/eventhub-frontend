@@ -1,20 +1,17 @@
-import { useEffect, useState } from 'react'
 import { ChevronDown, Sparkles } from 'lucide-react'
-import { getRecommendationFeed } from '../api/recommendation-api'
 import { feedReason } from '../format-event'
-import type { RecommendedEvent } from '../types/recommendation'
+import type { FeedCard } from '../types/recommendation'
 import { RecommendEventCard } from './RecommendEventCard'
 import styles from './RecommendationSection.module.css'
 
 interface RecommendationFeedProps {
-  /** Đổi đăng nhập / đăng xuất thì tải lại từ trang đầu */
   loggedIn: boolean
-}
-
-interface FeedCard {
-  event: RecommendedEvent
-  /** Mã phiên của trang chứa card (gửi kèm khi bấm card) */
-  sessionId: string
+  /** Dữ liệu từ useRecommendationFeed (trang chủ tải 1 lần, dùng chung với banner) */
+  cards: FeedCard[]
+  hasMore: boolean
+  loading: boolean
+  failed: boolean
+  onLoadMore: () => void
 }
 
 const SKELETON_COUNT = 8
@@ -24,56 +21,14 @@ const SKELETON_COUNT = 8
  * bấm "Xem thêm" thì AI service trả 12 sự kiện tiếp, xa dần sở thích, không lặp lại.
  * Phải bấm "Xem thêm" nhiều lần mới tìm được sự kiện muốn xem thì các sự kiện ở trên bị trừ điểm.
  */
-export function RecommendationFeed({ loggedIn }: RecommendationFeedProps) {
-  const [cards, setCards] = useState<FeedCard[]>([])
-  const [sessionId, setSessionId] = useState('')
-  const [nextPart, setNextPart] = useState(0)
-  const [hasMore, setHasMore] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
-
-  // Part 0: mỗi lần mở trang chủ (F5, quay lại từ trang chi tiết) là 1 phiên mới,
-  // AI service đóng phiên cũ và tính điểm
-  useEffect(() => {
-    const controller = new AbortController()
-    setLoading(true)
-    setCards([])
-    getRecommendationFeed(0, '', controller.signal)
-      .then((data) => {
-        setCards(data.event_list.map((event) => ({ event, sessionId: data.session_id })))
-        setSessionId(data.session_id)
-        setNextPart(data.part + 1)
-        setHasMore(data.has_more)
-        setFailed(false)
-        setLoading(false)
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return
-        setFailed(true)
-        setLoading(false)
-      })
-    return () => controller.abort()
-  }, [loggedIn])
-
-  function loadMore() {
-    setLoading(true)
-    getRecommendationFeed(nextPart, sessionId)
-      .then((data) => {
-        setCards((previous) => {
-          const shownIds = new Set(previous.map((card) => card.event.id))
-          const added = data.event_list
-            .filter((event) => !shownIds.has(event.id))
-            .map((event) => ({ event, sessionId: data.session_id }))
-          return [...previous, ...added]
-        })
-        setSessionId(data.session_id)
-        setNextPart(data.part + 1)
-        setHasMore(data.has_more)
-      })
-      .catch(() => setHasMore(false))
-      .finally(() => setLoading(false))
-  }
-
+export function RecommendationFeed({
+  loggedIn,
+  cards,
+  hasMore,
+  loading,
+  failed,
+  onLoadMore,
+}: RecommendationFeedProps) {
   if (failed || (!loading && cards.length === 0)) return null
 
   return (
@@ -110,8 +65,8 @@ export function RecommendationFeed({ loggedIn }: RecommendationFeedProps) {
 
         {hasMore && !loading && (
           <div className={styles.moreRow}>
-            <button type="button" className={styles.moreButton} onClick={loadMore}>
-              Xem thêm 12 sự kiện
+            <button type="button" className={styles.moreButton} onClick={onLoadMore}>
+              Xem thêm sự kiện
               <ChevronDown size={18} />
             </button>
           </div>

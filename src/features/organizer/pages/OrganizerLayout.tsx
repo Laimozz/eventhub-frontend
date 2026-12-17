@@ -86,7 +86,6 @@ export function OrganizerLayout() {
               </div>
               <strong className={styles.brandName}>EventHub</strong>
             </Link>
-            <span className={styles.portalTag}>ORGANIZER PORTAL</span>
           </div>
 
           <div className={styles.createWrapper}>

@@ -2,6 +2,9 @@ import { Coins, MessageSquare, Plus } from 'lucide-react'
 import type { AssistantConversation } from '../types/ai-assistant'
 import styles from './ConversationSidebar.module.css'
 
+/** Chỉ nhắc hạn mức khi sắp hết */
+const LOW_TOKENS = 20_000
+
 interface ConversationSidebarProps {
   conversations: AssistantConversation[]
   activeId: number
@@ -33,7 +36,7 @@ export function ConversationSidebar({
         <span>Cuộc trò chuyện mới</span>
       </button>
 
-      {remainingTokens !== null && (
+      {remainingTokens !== null && remainingTokens < LOW_TOKENS && (
         <p className={remainingTokens > 0 ? styles.quota : `${styles.quota} ${styles.quotaEmpty}`}>
           <Coins size={15} />
           {remainingTokens > 0

@@ -1,0 +1,430 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  padding: 32px 0 28px;
+  overflow: hidden;
+  background: #12171c;
+}
+
+/* ---------- Nền mờ theo ảnh của thẻ đang xem ---------- */
+.backdrop {
+  position: absolute;
+  inset: -60px;
+  z-index: -1;
+  filter: blur(48px) saturate(1.3);
+}
+
+.backdrop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.backdrop .backdropActive {
+  opacity: 0.45;
+}
+
+.backdrop::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(to bottom, rgba(18, 23, 28, 0.35), rgba(18, 23, 28, 0.85));
+}
+
+/* Chuyển động là phần chính của banner nên chạy cả khi Windows tắt hiệu ứng.
+   Cứ 2 giây tự sang gợi ý kế tiếp */
+
+/* ---------- Dải thẻ 3D ---------- */
+.stage {
+  --drag: 0;
+  position: relative;
+  height: clamp(380px, 42vw, 500px);
+  perspective: 1600px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+.slide {
+  /* Vị trí liên tục: --offset nhảy từng nấc, --drag chạy theo tay kéo.
+     Kéo tới đâu 2 thẻ cạnh nhau đổi chỗ cho nhau tới đó */
+  --position: calc(var(--offset) + var(--drag));
+  --distance: max(var(--position), -1 * var(--position));
+  position: absolute;
+  inset: 0;
+  width: min(900px, 76vw);
+  margin: 0 auto;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(135deg, #0f5132, #1e3a5f);
+  border-radius: 24px;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.65);
+  opacity: calc(2 - var(--distance));
+  /* Thẻ đi theo đường vòng cung: ra xa thì lùi sâu, hạ thấp và xoay nghiêng dần */
+  transform:
+    translate3d(
+      calc(var(--position) * 74%),
+      calc(var(--distance) * 14px),
+      calc(var(--distance) * -260px)
+    )
+    rotateY(calc(var(--position) * -32deg))
+    rotateZ(calc(var(--position) * 1.5deg));
+  /* Đường cong hơi quá đà rồi lắng lại, cho cảm giác thẻ có sức nặng */
+  transition:
+    transform 0.7s cubic-bezier(0.3, 1.22, 0.4, 1),
+    opacity 0.7s ease;
+  will-change: transform;
+}
+
+.dragging .slide,
+.dragging .slide::after,
+.dragging .image,
+.dragging .content {
+  transition: none;
+}
+
+/* Ảnh rộng hơn thẻ và trôi ngược chiều thẻ, như nhìn cảnh qua ô cửa sổ */
+.image {
+  position: absolute;
+  top: 0;
+  left: -12%;
+  width: 124%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  translate: calc(clamp(-1, var(--position), 1) * -9%) 0;
+  transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* Thẻ đang xem: ảnh phóng rất chậm để banner luôn có chuyển động */
+.slideActive .image {
+  animation: slowZoom 4s ease-out forwards;
+}
+
+@keyframes slowZoom {
+  from { scale: 1; }
+  to { scale: 1.09; }
+}
+
+/* Vệt sáng quét qua mặt thẻ khi thẻ vừa ra giữa */
+.slide::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: 45%;
+  content: '';
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-130%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.slideActive::before {
+  animation: sweep 0.9s 0.15s ease-out;
+}
+
+@keyframes sweep {
+  to { transform: translateX(290%) skewX(-18deg); }
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 14, 18, 0.92) 0%, rgba(10, 14, 18, 0.45) 45%, transparent 80%);
+}
+
+/* Phủ tối thẻ hai bên để mắt dồn vào thẻ giữa */
+.slide::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: #0a0e12;
+  opacity: calc(min(1, var(--distance)) * 0.55);
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+
+.pick {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+/* ---------- Nội dung: hiện lần lượt khi thẻ ra giữa ---------- */
+.content {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 36px 40px;
+  z-index: 1;
+  /* Chữ chạy nhanh hơn thẻ một chút, tạo lớp nổi phía trước ảnh */
+  transform: translateX(calc(var(--position) * 110px));
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.content > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.slideActive .content > * {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.6s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slideActive .content > :nth-child(1) { transition-delay: 0.05s; }
+.slideActive .content > :nth-child(2) { transition-delay: 0.08s; }
+.slideActive .content > :nth-child(3) { transition-delay: 0.2s; }
+.slideActive .content > :nth-child(4) { transition-delay: 0.26s; }
+
+.reason {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+}
+
+.title {
+  display: -webkit-box;
+  max-width: 680px;
+  margin: 0;
+  overflow: hidden;
+  font-size: clamp(1.5rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.title span {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(0.6em);
+  transition: opacity 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+}
+
+.slideActive .title span {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition-duration: 0.6s;
+  transition-delay: calc(0.08s + var(--word) * 0.025s);
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #dde3e8;
+}
+
+.meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 4px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 24px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #06331f;
+  text-decoration: none;
+  background: #4ade94;
+  border-radius: 999px;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.button:hover {
+  background: #72fca9;
+  transform: translateY(-1px);
+}
+
+.button svg {
+  transition: transform 0.2s;
+}
+
+.button:hover svg {
+  transform: translateX(3px);
+}
+
+.price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.price small {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #c3ccd3;
+}
+
+/* ---------- Điều khiển ---------- */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.arrow:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.arrow:hover:enabled {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+}
+
+/* Vùng bấm cao hơn vạch nhìn thấy để dễ chạm trên điện thoại */
+.dot {
+  position: relative;
+  width: 22px;
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dot::before,
+.dot i {
+  position: absolute;
+  top: 12px;
+  left: 4px;
+  height: 4px;
+  border-radius: 4px;
+}
+
+.dot::before {
+  right: 4px;
+  content: '';
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.dotActive {
+  width: 56px;
+}
+
+.dot i {
+  right: 4px;
+  background: #4ade94;
+  transform-origin: left;
+  animation: progress 2s linear forwards;
+}
+
+/* Chỉ dừng khi đang kéo, hoặc đang trỏ vào nút "Xem sự kiện" để không bấm nhầm sự kiện khác */
+.hero:has(.button:hover) .dot i,
+.hero:has(.button:focus-visible) .dot i,
+.dragging ~ .controls .dot i {
+  animation-play-state: paused;
+}
+
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.arrow:focus-visible,
+.dot:focus-visible,
+.button:focus-visible {
+  outline: 2px solid #72fca9;
+  outline-offset: 3px;
+}
+
+.skeleton {
+  width: min(900px, 76vw);
+  height: 100%;
+  margin: 0 auto;
+  background: linear-gradient(100deg, #1d242b 35%, #2a333c 50%, #1d242b 65%) 0 0 / 250% 100%;
+  border-radius: 24px;
+  animation: shimmer 1.5s linear infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -60% 0; }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding-top: 18px;
+  }
+
+  .stage {
+    height: 430px;
+  }
+
+  .slide,
+  .skeleton {
+    width: 86vw;
+  }
+
+  .content {
+    padding: 24px 22px;
+  }
+}

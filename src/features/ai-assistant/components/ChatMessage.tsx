@@ -1,6 +1,8 @@
-import { Bot, CircleAlert, CornerDownRight, User } from 'lucide-react'
-import type { AnswerType, ChatBubble } from '../types/ai-assistant'
+import { CircleAlert, Sparkles } from 'lucide-react'
+import type { ChatBubble } from '../types/ai-assistant'
+import { useTypewriter } from '../hooks/useTypewriter'
 import { AnswerResult } from './AnswerResult'
+import { ThinkingBubble } from './ThinkingBubble'
 import styles from './ChatMessage.module.css'
 
 interface ChatMessageProps {
@@ -11,65 +13,62 @@ interface ChatMessageProps {
   disabled?: boolean
 }
 
-// Nhãn nhỏ cho các loại câu trả lời không phải bảng kết quả
-const ANSWER_LABEL: Partial<Record<AnswerType, string>> = {
-  clarify: 'Cần làm rõ',
-  refuse: 'Từ chối',
-  quota_exceeded: 'Hết token',
-  not_found: 'Không tìm thấy',
-}
+/** Câu hỏi lại thì gợi ý chính là các lựa chọn trả lời: hiện đủ. Còn lại chỉ hiện 2 */
+const MAX_SUGGESTIONS = 2
 
 export function ChatMessage({ message, onSuggestion, disabled }: ChatMessageProps) {
   const isUser = message.role === 'user'
-  const answerLabel = message.answer ? ANSWER_LABEL[message.answer.type] : undefined
+  const { shownText, done } = useTypewriter(message.content, message.fresh === true)
+  const { answer } = message
+  const suggestionLimit = answer?.type === 'clarify' ? undefined : MAX_SUGGESTIONS
+  const suggestions = onSuggestion && answer ? answer.suggestions.slice(0, suggestionLimit) : []
+
+  if (isUser) {
+    return (
+      <div className={`${styles.row} ${styles.userRow}`}>
+        <p className={`${styles.bubble} ${styles.userBubble}`}>{message.content}</p>
+      </div>
+    )
+  }
 
   return (
-    <div className={isUser ? `${styles.row} ${styles.userRow}` : styles.row}>
-      <span className={isUser ? `${styles.avatar} ${styles.userAvatar}` : styles.avatar} aria-hidden="true">
-        {isUser ? <User size={16} /> : <Bot size={16} />}
+    <div className={styles.row}>
+      <span
+        className={message.pending ? `${styles.avatar} ${styles.avatarBusy}` : styles.avatar}
+        aria-hidden="true"
+      >
+        <Sparkles size={15} />
       </span>
 
       <div className={styles.content}>
         {message.pending ? (
-          <div className={styles.bubble} aria-live="polite">
-            <span className={styles.typing} aria-label="Trợ lý đang trả lời">
-              <span />
-              <span />
-              <span />
-            </span>
-          </div>
+          <ThinkingBubble />
         ) : (
-          <div
-            className={[
-              styles.bubble,
-              isUser ? styles.userBubble : '',
-              message.failed ? styles.failedBubble : '',
-            ].join(' ')}
-          >
+          <p className={message.failed ? `${styles.bubble} ${styles.failedBubble}` : styles.bubble}>
             {message.failed && <CircleAlert size={15} className={styles.failedIcon} />}
-            {answerLabel && <span className={styles.label}>{answerLabel}</span>}
-            <p className={styles.text}>{message.content}</p>
-          </div>
-        )}
-
-        {message.answer?.type === 'sql' && <AnswerResult answer={message.answer} />}
-
-        {message.answer?.follow_up && (
-          <p className={styles.followUp}>
-            <CornerDownRight size={15} aria-hidden="true" />
-            {message.answer.follow_up}
+            <span>
+              {shownText}
+              {!done && <span className={styles.caret} aria-hidden="true" />}
+            </span>
           </p>
         )}
 
-        {onSuggestion && message.answer && message.answer.suggestions.length > 0 && (
-          <div className={styles.suggestions}>
-            {message.answer.suggestions.map((suggestion) => (
+        {/* Câu chữ hiện xong mới tới số liệu và nút gợi ý */}
+        {done && answer?.type === 'sql' && answer.rows.length > 0 && (
+          <div className={message.fresh ? styles.reveal : undefined}>
+            <AnswerResult answer={answer} />
+          </div>
+        )}
+
+        {done && suggestions.length > 0 && (
+          <div className={`${styles.suggestions} ${message.fresh ? styles.reveal : ''}`}>
+            {suggestions.map((suggestion) => (
               <button
                 type="button"
                 key={suggestion}
                 className={styles.suggestion}
                 disabled={disabled}
-                onClick={() => onSuggestion(suggestion)}
+                onClick={() => onSuggestion?.(suggestion)}
               >
                 {suggestion}
               </button>

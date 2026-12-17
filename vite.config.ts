@@ -18,7 +18,7 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/api\/ai-service/, ''),
       },
       // Backend chạy cổng 8081 (8080 đang bị Docker khác chiếm). Đổi bằng biến BACKEND_URL
-      '/api': { target: process.env.BACKEND_URL ?? 'http://localhost:8081', changeOrigin: true },
+      '/api': { target: process.env.BACKEND_URL ?? 'http://localhost:8080', changeOrigin: true },
       '/ai': { target: 'http://localhost:8000', changeOrigin: true },
     },
   },
