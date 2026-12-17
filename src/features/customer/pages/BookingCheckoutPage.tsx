@@ -23,7 +23,7 @@ export function BookingCheckoutPage() {
     try { redirectToPayment((await startPayment(booking.id)).paymentUrl) }
     catch (cause) { setPaymentError(bookingError(cause)); reload(); sending.current = false; setPaying(false) }
   }
-  return <BookingShell><PageHeading title="Xác nhận & thanh toán" subtitle="Kiểm tra thông tin đặt vé trước khi chuyển sang cổng VNPay Sandbox."><BackLink /></PageHeading>
+  return <BookingShell><PageHeading title="Xác nhận & thanh toán" subtitle="Kiểm tra thông tin đặt vé trước khi chuyển sang cổng thanh toán."><BackLink /></PageHeading>
     <LoadState error={error} loading={loading && !booking} retry={reload} />
     {!error && booking && <>{booking.status === 'PENDING' && <HoldNotice expiresAt={booking.expiredAt} />}
       {booking.status === 'PAYMENT_CONFIRMING' && <PaymentConfirmationNotice deadline={booking.paymentConfirmationDeadline} />}

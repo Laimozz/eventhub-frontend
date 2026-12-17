@@ -15,7 +15,7 @@ import {
 import { getOrganizerEvents } from '../../events/api/event-api'
 import { getStaffDispatchAllocations, getStaffDispatchSummary } from '../api/organizer-api'
 import type { EventStaffDispatch, StaffDispatchSummary } from '../types/organizer'
-import { eventDate } from '../../events/event-display'
+import { eventDate, formatEventStatus } from '../../events/event-display'
 import type { EventSummary } from '../../events/types/event'
 import styles from './OrganizerStaffDispatchPage.module.css'
 
@@ -325,7 +325,7 @@ export function OrganizerStaffDispatchPage() {
                         <div className={styles.metaItem}>
                           <Ticket size={16} className={styles.metaIconMuted} />
                           <span>
-                            Trạng thái: <b>{event.status === 'APPROVED' ? 'Đang mở bán' : event.status}</b>
+                            Trạng thái: <b>{formatEventStatus(event.status)}</b>
                           </span>
                         </div>
                       </div>

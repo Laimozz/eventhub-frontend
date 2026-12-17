@@ -25,6 +25,7 @@ import type {
   OrganizerBookingPageResponse,
   OrganizerBookingSummary,
 } from '../types/bookings'
+import { formatEventStatus } from '../../events/event-display'
 import styles from './OrganizerBookingsPage.module.css'
 
 export function OrganizerBookingsPage() {
@@ -335,7 +336,7 @@ export function OrganizerBookingsPage() {
                 <option value="">Tất cả sự kiện của tôi</option>
                 {eventsFilter.map((ev) => (
                   <option key={ev.id} value={ev.id}>
-                    {ev.name} ({ev.status})
+                    {ev.name} ({formatEventStatus(ev.status)})
                   </option>
                 ))}
               </select>
@@ -707,12 +708,12 @@ export function OrganizerBookingsPage() {
                                       className={`${styles.statusBadge} ${
                                         isUsed
                                           ? styles.paid
-                                          : t.status === 'CANCELED'
+                                          : t.status === 'CANCELED' || t.status === 'CANCELLED'
                                           ? styles.cancelled
                                           : styles.review
                                       }`}
                                     >
-                                      {isUsed ? 'ĐÃ CHECK-IN' : t.status === 'CANCELED' ? 'ĐÃ HỦY' : 'HỢP LỆ'}
+                                      {isUsed ? 'Đã check-in' : t.status === 'CANCELED' || t.status === 'CANCELLED' ? 'Đã hủy' : 'Hợp lệ'}
                                     </span>
                                   </td>
                                   <td>
@@ -769,7 +770,17 @@ export function OrganizerBookingsPage() {
                                       p.status === 'SUCCESS' ? styles.paid : styles.pending
                                     }`}
                                   >
-                                    {p.status === 'SUCCESS' ? 'Thành công' : p.status}
+                                    {p.status === 'SUCCESS'
+                                      ? 'Thành công'
+                                      : p.status === 'PENDING'
+                                      ? 'Chờ thanh toán'
+                                      : p.status === 'FAILED'
+                                      ? 'Thất bại'
+                                      : p.status === 'EXPIRED'
+                                      ? 'Hết hạn'
+                                      : p.status === 'REFUNDED'
+                                      ? 'Đã hoàn tiền'
+                                      : p.status}
                                   </span>
                                 </td>
                                 <td>{formatDateTime(p.paidAt || p.createdAt)}</td>
@@ -793,7 +804,16 @@ export function OrganizerBookingsPage() {
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 20px', marginTop: '6px', fontSize: '13px' }}>
                           <span>Mã hoàn: <strong>{bookingDetail.refund.refundTransactionId}</strong></span>
                           <span>Số tiền: <strong>{bookingDetail.refund.formattedAmount}</strong></span>
-                          <span>Trạng thái: <strong>{bookingDetail.refund.status}</strong></span>
+                          <span>
+                            Trạng thái:{' '}
+                            <strong>
+                              {bookingDetail.refund.status === 'COMPLETED' || bookingDetail.refund.status === 'SUCCESS' || bookingDetail.refund.status === 'REFUNDED'
+                                ? 'Đã hoàn tiền'
+                                : bookingDetail.refund.status === 'FAILED'
+                                ? 'Hoàn tiền thất bại'
+                                : 'Đang xử lý hoàn tiền'}
+                            </strong>
+                          </span>
                           <span>Ngày hoàn: <strong>{formatDateTime(bookingDetail.refund.refundedAt)}</strong></span>
                         </div>
                       </div>

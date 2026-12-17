@@ -20,6 +20,7 @@ import type {
   EventFilterOption,
   OrganizerReportData,
 } from '../types/reports'
+import { formatEventStatus } from '../../events/event-display'
 import styles from './OrganizerReportsPage.module.css'
 
 export function OrganizerReportsPage() {
@@ -43,7 +44,7 @@ export function OrganizerReportsPage() {
     const controller = new AbortController()
     getEventFilterOptions(controller.signal)
       .then(setEventsFilter)
-      .catch(() => {})
+      .catch(() => { })
     return () => controller.abort()
   }, [])
 
@@ -192,7 +193,7 @@ export function OrganizerReportsPage() {
                 <option value="">Tất cả sự kiện của tôi</option>
                 {eventsFilter.map((ev) => (
                   <option key={ev.id} value={ev.id}>
-                    {ev.name} ({ev.status})
+                    {ev.name} ({formatEventStatus(ev.status)})
                   </option>
                 ))}
               </select>
@@ -307,7 +308,7 @@ export function OrganizerReportsPage() {
               </div>
               <div className={styles.kpiSubDetails}>
                 <div className={styles.kpiSubRow}>
-                  <span>Giá trị TB / đơn (AOV):</span>
+                  <span>Giá trị TB / đơn :</span>
                   <strong>{data.summary.formattedAverageOrderValue}</strong>
                 </div>
                 <div className={styles.kpiSubRow}>
@@ -406,14 +407,14 @@ export function OrganizerReportsPage() {
                         stLower === 'approved'
                           ? styles.approved
                           : stLower === 'ongoing'
-                          ? styles.ongoing
-                          : stLower === 'completed'
-                          ? styles.completed
-                          : stLower === 'pending'
-                          ? styles.pending
-                          : stLower === 'draft'
-                          ? styles.draft
-                          : styles.canceled
+                            ? styles.ongoing
+                            : stLower === 'completed'
+                              ? styles.completed
+                              : stLower === 'pending'
+                                ? styles.pending
+                                : stLower === 'draft'
+                                  ? styles.draft
+                                  : styles.canceled
 
                       return (
                         <tr key={ev.eventId}>
@@ -437,7 +438,7 @@ export function OrganizerReportsPage() {
                           </td>
                           <td>
                             <span className={`${styles.statusBadge} ${badgeClass}`}>
-                              {ev.status}
+                              {formatEventStatus(ev.status)}
                             </span>
                           </td>
                           <td>
