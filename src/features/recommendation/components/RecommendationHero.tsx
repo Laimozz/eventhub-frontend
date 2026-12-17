@@ -22,7 +22,7 @@ const EDGE_RESISTANCE = 0.2
 
 /**
  * Banner đầu trang chủ: các gợi ý đầu tiên xếp thành dải thẻ 3D. Kéo / vuốt, bấm thẻ bên cạnh,
- * bấm mũi tên hoặc phím trái phải để các thẻ trượt qua lại. Tự chuyển khi không ai chạm vào.
+ * bấm mũi tên hoặc phím trái phải để các thẻ trượt qua lại. Cứ 2 giây tự chuyển 1 lần.
  * Giữ đúng thứ tự AI trả về: gợi ý 1 hiện trước, bên phải là gợi ý 2, 3... Hết thì về gợi ý 1.
  */
 export function RecommendationHero({ cards, loading }: RecommendationHeroProps) {
@@ -233,7 +233,7 @@ export function RecommendationHero({ cards, loading }: RecommendationHeroProps) 
                 aria-current={index === active}
                 onClick={() => setActiveIndex(index)}
               >
-                {/* Thanh chạy hết thì sang gợi ý kế tiếp, hết danh sách thì về đầu. Rê chuột / đang kéo thì CSS tạm dừng */}
+                {/* Thanh chạy hết thì sang gợi ý kế tiếp, hết danh sách thì về đầu. Đang kéo hoặc trỏ vào nút xem thì CSS tạm dừng */}
                 {index === active && <i onAnimationEnd={() => setActiveIndex(isLast ? 0 : active + 1)} />}
               </button>
             ))}
