@@ -31,7 +31,7 @@ test('overview separates paid tickets, confirmed refunds, platform fees and wall
   await page.goto('/admin/statistics')
   await expect(page.getByRole('heading', { name: 'Thống kê tổng quan' })).toBeVisible()
   await expect(page.getByText('Tiền đã hoàn', { exact: true }).locator('..')).toContainText('200.000')
-  await expect(page.getByText('Doanh thu nền tảng (5% sau hoàn)', { exact: true }).locator('..')).toContainText('40.000')
+  await expect(page.getByText('Phí nền tảng chưa bị đảo', { exact: true }).locator('..')).toContainText('40.000')
   await expect(page.getByText('Số dư khả dụng Organizer').locator('..')).toContainText('200')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
   await page.screenshot({ path: test.info().outputPath('finance-overview.png'), fullPage: true })

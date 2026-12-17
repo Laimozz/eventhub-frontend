@@ -1,0 +1,9 @@
+.form { display: grid; gap: 16px; padding: 20px; max-width: 620px; }
+.form p { margin: 0; line-height: 1.6; }
+.form label { display: grid; gap: 8px; font-weight: 600; }
+.form input, .form select { min-width: 0; width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #c7d8ce; border-radius: 8px; font: inherit; background: white; }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.presets, .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions { justify-content: flex-end; }
+.hint { font-size: 13px; color: #53665b; }
+@media (max-width: 480px) { .dates { grid-template-columns: 1fr; } .form { padding: 12px; } }
