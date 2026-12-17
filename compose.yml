@@ -3,6 +3,9 @@ name: eventhub
 services:
   postgres:
     image: postgres:16-alpine
+    # pgAdmin và AI trên máy local. Backend dùng postgres:5432 trong mạng Docker.
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
     environment:
       POSTGRES_DB: ${DB_NAME:-eventhub_db}
       POSTGRES_USER: ${DB_USERNAME:-eventhub}
