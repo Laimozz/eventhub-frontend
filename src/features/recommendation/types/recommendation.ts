@@ -52,3 +52,10 @@ export interface FeedResponse {
 export interface RecommendNavigationState {
   recSessionId?: string
 }
+
+/** 1 card gợi ý trên màn hình */
+export interface FeedCard {
+  event: RecommendedEvent
+  /** Mã phiên của lần tải chứa card (gửi kèm khi bấm card). Rỗng nếu không phải gợi ý của AI */
+  sessionId: string
+}

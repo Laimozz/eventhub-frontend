@@ -11,7 +11,7 @@ export function assistantErrorMessage(cause: unknown): string {
     const detail = cause.data?.detail
     if (cause.status === 400 && typeof detail === 'string') return detail
   }
-  return 'Không kết nối được trợ lý AI. Kiểm tra AI service (cổng 8000) đã bật chưa rồi thử lại.'
+  return 'Trợ lý AI chưa phản hồi. Vui lòng thử lại sau ít phút.'
 }
 
 function toBubble(message: ServerMessage): ChatBubble {
@@ -135,6 +135,7 @@ export function useAiAssistant() {
                   role: 'assistant',
                   content: answerText,
                   answer: answerDetail,
+                  fresh: true,
                 }
               : message,
           ),

@@ -2,8 +2,10 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  height: calc(100vh - 140px);
+  box-sizing: border-box;
+  height: calc(100vh - 64px);
   min-height: 560px;
+  padding: 24px;
 }
 
 .header {
@@ -20,25 +22,6 @@
   font-size: 1.625rem;
   font-weight: 800;
   color: #191c1e;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #fff;
-  background: linear-gradient(135deg, #6366f1, #a855f7);
-  border-radius: 12px;
-}
-
-.subtitle {
-  max-width: 720px;
-  margin-top: 4px;
-  font-size: 0.9375rem;
-  color: var(--text-muted);
 }
 
 .layout {
@@ -61,13 +44,17 @@
 }
 
 .messages {
-  display: flex;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.messageList {
+  display: flex;
   flex-direction: column;
   gap: 16px;
-  min-height: 0;
+  min-height: 100%;
   padding: 4px 4px 8px;
-  overflow-y: auto;
 }
 
 .loadOlder {
@@ -109,7 +96,7 @@
   width: 60px;
   height: 60px;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1, #a855f7);
+  background: linear-gradient(135deg, #24bf76, #087e4b);
   border-radius: 18px;
 }
 

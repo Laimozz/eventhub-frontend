@@ -1,7 +1,7 @@
 // Kiểu dữ liệu của chatbot AI cho nhà tổ chức (eventhub-ai, schemas/chat_schema.py).
 
 /**
- * sql: đã chạy SQL, kết quả ở rows · clarify: AI hỏi lại cho rõ · refuse: từ chối
+ * sql: có số liệu, kết quả ở rows · clarify: AI hỏi lại cho rõ · refuse: từ chối
  * quota_exceeded: hết token tháng này · not_found: cuộc trò chuyện không tồn tại
  */
 export type AnswerType = 'sql' | 'clarify' | 'refuse' | 'quota_exceeded' | 'not_found'
@@ -15,18 +15,18 @@ export type ResultRow = Record<string, ResultCell>
  */
 export type AnswerView = 'cards' | 'number' | 'table' | 'none'
 
-/** Phần đi kèm câu trả lời: SQL, kết quả và cách hiện. Có cả ở câu vừa hỏi lẫn tin nhắn cũ */
+/**
+ * Phần đi kèm câu trả lời: kết quả và cách hiện. Có cả ở câu vừa hỏi lẫn tin nhắn cũ.
+ * Câu SQL của AI chỉ nằm trong nhật ký của server (bảng ai_query_logs), không gửi ra trình duyệt.
+ */
 export interface AnswerDetail {
   type: AnswerType
-  sql: string
   rows: ResultRow[]
   view: AnswerView
   /** Cột chứa tên riêng (in đậm), "" nếu không có */
   title_column: string
   /** Cột chứa link ảnh, "" nếu không có */
   image_column: string
-  /** Câu AI hỏi tiếp, ví dụ "Bạn có muốn xem thêm 5 khách tiếp theo không?" */
-  follow_up: string
   /** Câu gợi ý, bấm là gửi luôn */
   suggestions: string[]
 }
@@ -41,7 +41,7 @@ export interface ServerMessage {
   role: 'user' | 'assistant'
   content: string
   created_at: string
-  /** Câu trả lời của AI: SQL và bảng kết quả đã lưu lúc hỏi (tin nhắn cũ chỉ có chữ thì null) */
+  /** Câu trả lời của AI: bảng kết quả đã lưu lúc hỏi (tin nhắn cũ chỉ có chữ thì null) */
   answer?: AnswerDetail | null
 }
 
@@ -67,8 +67,10 @@ export interface ChatBubble {
   role: 'user' | 'assistant'
   content: string
   createdAt?: string
-  /** SQL và bảng kết quả của câu trả lời (vừa nhận, hoặc lấy lại từ lịch sử) */
+  /** Bảng kết quả của câu trả lời (vừa nhận, hoặc lấy lại từ lịch sử) */
   answer?: AnswerDetail
   pending?: boolean
+  /** Vừa nhận trong phiên này: hiện dần từng chữ. Tin nhắn cũ thì hiện ngay */
+  fresh?: boolean
   failed?: boolean
 }
