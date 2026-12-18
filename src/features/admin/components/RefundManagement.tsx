@@ -6,6 +6,7 @@ import { useAdminData } from '../hooks/use-admin-data'
 import { Dialog, LoadState, Pagination } from './AdminComponents'
 import styles from '../pages/Admin.module.css'
 import ui from './RefundManagement.module.css'
+import { ReportExport } from './ReportExport'
 
 const statusLabel = (status: string) => ({ WAITING: 'Chờ hoàn tiền', QUEUED: 'Đã xếp hàng', PROCESSING: 'Đang hoàn tiền',
   RECONCILIATION: 'Cần đối soát', FAILED: 'Bị từ chối', COMPLETED: 'Đã hoàn tiền' } as Record<string, string>)[status] ?? status
@@ -40,6 +41,7 @@ export function RefundManagement({ eventId, canRefund = true, unavailableReason 
     <div className={ui.toolbar}><div><h2>{eventId ? 'Hoàn tiền cho sự kiện' : 'Theo dõi hoàn tiền'}</h2>
       <p>{eventId ? 'Admin xác nhận hoàn tiền cho các giao dịch đủ điều kiện.' : 'Chọn một khoản để xem chi tiết hoặc hoàn tiền.'}</p>
     </div><div className={ui.actions}>
+      <ReportExport type="refunds" eventId={eventId} />
       <button onClick={refresh} disabled={busy} aria-label="Cập nhật trạng thái"><RefreshCw size={16} /> Làm mới</button>
       {eventId && <button className={ui.primary} disabled={loading || busy || Boolean(error) || !canRefund}
         onClick={() => { setActionError(''); setConfirmBatch(true) }}>Hoàn tiền hàng loạt</button>}

@@ -7,6 +7,7 @@ import { LoadState } from '../components/AdminComponents'
 import styles from './Admin.module.css'
 import finance from './Finance.module.css'
 import { RefundManagement } from '../components/RefundManagement'
+import { ReportExport } from '../components/ReportExport'
 
 export function AdminPage() {
   const { data, loading, error, reload } = useAdminData(financeApi.overview)
@@ -44,7 +45,7 @@ export function AdminPage() {
           <h1>Thống kê tổng quan</h1>
           <p>Báo cáo hoạt động, tăng trưởng doanh thu và số dư toàn hệ thống theo thời gian thực</p>
         </div>
-        <button onClick={handleFullReload}>Làm mới</button>
+        <div className={styles.actions}><ReportExport type="overview" /><button onClick={handleFullReload}>Làm mới</button></div>
       </div>
 
       <LoadState loading={loading} error={error} retry={handleFullReload} />
@@ -56,7 +57,7 @@ export function AdminPage() {
             {[
               ['Tiền vé thanh toán thành công', money(data.grossRevenue)],
               ['Tiền đã hoàn', money(data.totalRefunded)],
-              ['Doanh thu nền tảng (5% sau hoàn)', money(data.netRevenue)],
+              ['Phí nền tảng chưa bị đảo', money(data.netRevenue)],
               ['Tổng số sự kiện', data.totalEvents.toLocaleString('vi-VN')],
               ['Tổng số vé đã bán', data.totalTicketsSold.toLocaleString('vi-VN')],
               ['Tổng số người dùng', data.totalUsers.toLocaleString('vi-VN')],
@@ -98,7 +99,7 @@ export function AdminPage() {
                       return (
                         <div key={item.monthKey} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
                           <span style={{ fontSize: '11px', fontWeight: 600, color: isLatest ? '#087f50' : '#65766e' }}>
-                            {item.totalTransactions} đơn
+                            {item.totalTransactions} giao dịch
                           </span>
                           <div
                             style={{
@@ -120,7 +121,7 @@ export function AdminPage() {
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px', fontSize: '13px', color: '#65766e' }}>
                     <span>Tổng 6 tháng: <strong>{money(monthlyTrends.reduce((s, x) => s + x.grossRevenue, 0))}</strong></span>
-                    <span>Hoa hồng sàn (5%): <strong style={{ color: '#087f50' }}>{money(monthlyTrends.reduce((s, x) => s + x.netRevenue, 0))}</strong></span>
+                    <span>Phí nền tảng chưa bị đảo: <strong style={{ color: '#087f50' }}>{money(monthlyTrends.reduce((s, x) => s + x.netRevenue, 0))}</strong></span>
                   </div>
                 </div>
               ) : (

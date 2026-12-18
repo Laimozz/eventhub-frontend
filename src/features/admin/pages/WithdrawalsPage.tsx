@@ -4,6 +4,7 @@ import { financeApi, financeDate, financePage, money, withdrawalStatus } from '.
 import { useAdminData } from '../hooks/use-admin-data'
 import { LoadState, Pagination } from '../components/AdminComponents'
 import styles from './Admin.module.css'
+import { ReportExport } from '../components/ReportExport'
 
 export function WithdrawalsPage() {
   const [params, setParams] = useSearchParams()
@@ -12,7 +13,7 @@ export function WithdrawalsPage() {
   const load = useCallback((signal: AbortSignal) => financeApi.withdrawals(page, status, signal), [page, status])
   const { data, loading, error, reload } = useAdminData(load)
   return <>
-    <div className={styles.heading}><div><h1>Yêu cầu rút tiền</h1><p>Xem và xử lý yêu cầu từ Nhà tổ chức</p></div></div>
+    <div className={styles.heading}><div><h1>Yêu cầu rút tiền</h1><p>Xem và xử lý yêu cầu từ Nhà tổ chức</p></div><ReportExport type="withdrawals" status={status} /></div>
     <section className={styles.panel}>
       <div className={styles.filters}><label>Trạng thái<select value={status} onChange={e => setParams(e.target.value ? { status: e.target.value } : {})}><option value="">Tất cả</option>{['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'].map(s => <option key={s} value={s}>{withdrawalStatus(s)}</option>)}</select></label></div>
       <LoadState loading={loading} error={error} retry={reload} />
